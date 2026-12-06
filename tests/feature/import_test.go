@@ -3,6 +3,7 @@ package feature_test
 import (
 	"context"
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/jackc/pgx/v5"
@@ -186,6 +187,30 @@ func TestImportBetterauthDryRun(t *testing.T) {
 	if count != 0 {
 		t.Fatalf("dry run wrote %d users", count)
 	}
+}
+
+func TestImportAcceptsLongURLs(t *testing.T) {
+	client := tests.New(t)
+	dsn := setupLegacySource(t, client.Context(), "laravel_test_import_long_url")
+
+	source, err := pgx.Connect(client.Context(), dsn)
+	if err != nil {
+		t.Fatalf("connecting to source db: %v", err)
+	}
+	defer source.Close(client.Context())
+	if _, err := source.Exec(client.Context(), `insert into "user" (id, name, email) values
+		('user-9', 'Long URL', 'long@example.com')`); err != nil {
+		t.Fatalf("seeding user: %v", err)
+	}
+	longURL := "https://www.tcgplayer.com/product/484906/" + strings.Repeat("a", 260)
+	if _, err := source.Exec(client.Context(), `insert into inventory (id, user_id, name, quantity, current_price, cost, url) values
+		('99999999-9999-9999-9999-999999999999', 'user-9', 'Long URL Item', 1, '1.00', '1.00', $1)`, longURL); err != nil {
+		t.Fatalf("seeding item: %v", err)
+	}
+
+	client.Command("import:betterauth --source=" + dsn).AssertSuccessful()
+
+	client.AssertDatabaseHas("inventory", db.Values{"name": "Long URL Item", "url": longURL})
 }
 
 func TestImportBetterauthNeedsSource(t *testing.T) {

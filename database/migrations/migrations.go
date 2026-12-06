@@ -11,4 +11,5 @@ var All = []db.Migration{
 	{Name: "2026_12_05_140128_create_features_table", Run: createFeaturesTable},
 	{Name: "2026_12_05_141034_add_social_login_to_users_table", Run: addSocialLoginToUsersTable},
 	{Name: "2026_12_05_143607_add_image_to_users_table", Run: addImageToUsersTable},
+	{Name: "2026_12_06_171929_alter_inventory_url_to_text", Run: alterInventoryUrlToText},
 }

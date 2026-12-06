@@ -108,6 +108,7 @@ func (cmd *BetterauthImport) Run(ctx context.Context, c *console.Console) error 
 
 	imported := map[string]int{"users": 0, "inventory": 0}
 	failed := map[string]int{"users": 0, "inventory": 0}
+	var failedItems []string
 	userIDs := map[string]int64{}
 	for _, src := range srcUsers {
 		link, hasLink := links[src.ID]
@@ -129,11 +130,13 @@ func (cmd *BetterauthImport) Run(ctx context.Context, c *console.Console) error 
 		newUserID, ok := userIDs[src.UserID]
 		if !ok {
 			failed["inventory"]++
+			failedItems = append(failedItems, src.Name+" (unknown user "+src.UserID+")")
 			continue
 		}
 		item, ok := mapItem(src, newUserID)
 		if !ok {
 			failed["inventory"]++
+			failedItems = append(failedItems, src.Name+" (unmappable price)")
 			continue
 		}
 		if cmd.dryRun {
@@ -142,6 +145,7 @@ func (cmd *BetterauthImport) Run(ctx context.Context, c *console.Console) error 
 		}
 		if err := model.Create(ctx, &item); err != nil {
 			failed["inventory"]++
+			failedItems = append(failedItems, src.Name+" ("+err.Error()+")")
 			continue
 		}
 		imported["inventory"]++
@@ -168,6 +172,13 @@ func (cmd *BetterauthImport) Run(ctx context.Context, c *console.Console) error 
 	)
 	for _, mismatch := range mismatches {
 		c.Error(mismatch)
+	}
+	for i, failedItem := range failedItems {
+		if i >= 20 {
+			c.Error(fmt.Sprintf("... and %d more failed rows", len(failedItems)-i))
+			break
+		}
+		c.Error("failed row: " + failedItem)
 	}
 	if len(mismatches) > 0 {
 		return fmt.Errorf("import failed reconciliation with %d mismatches", len(mismatches))
