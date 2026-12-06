@@ -90,7 +90,8 @@ func TestUsersSeeOnlyTheirOwnInventory(t *testing.T) {
 
 	client.ActingAs(user).Get("/inventory").AssertOK().
 		AssertSee("Black Lotus").
-		AssertDontSee("Ancestral Recall")
+		AssertDontSee("Ancestral Recall").
+		AssertSee("aria-current=\"page\"")
 }
 
 func TestEmptyInventoryShowsEmptyMessage(t *testing.T) {

@@ -166,7 +166,7 @@ func TestDashboardShowsTotals(t *testing.T) {
 
 	client.ActingAs(user).Get("/dashboard").AssertOK().
 		AssertSee("Dashboard").
-		AssertSee("Items").
+		AssertViewHas("ItemCount", 1).
 		AssertSee("Total cost").
 		AssertSee("Total value")
 }

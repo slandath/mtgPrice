@@ -38,6 +38,10 @@
     font-weight: 600;
 }
 
+.alert:has(> .btn-close:checked) {
+    display: none;
+}
+
 .btn-discord {
     --bs-btn-color: #fff;
     --bs-btn-bg: #5865f2;

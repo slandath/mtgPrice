@@ -21,6 +21,7 @@ WORKDIR /app
 COPY --from=backend /app-bin/app ./app
 COPY entrypoint.sh ./entrypoint.sh
 COPY public ./public
+COPY --from=frontend /src/public/build ./public/build
 RUN mkdir -p storage && chmod +x ./entrypoint.sh ./app
 ENV SERVER_HOST=0.0.0.0
 EXPOSE 8000
