@@ -1,43 +1,49 @@
 {{template "layout" .}}
 
+
 {{define "content"}}
-<h1>Inventory</h1>
-<p><a href="/inventory/create">Add item</a></p>
-{{if or .RefreshOpen .IsAdmin}}
-<form method="POST" action="/inventory/refresh-all">
-    {{csrfField}}
-    <button type="submit">Refresh all prices</button>
-</form>
-{{end}}
+<div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+    <h1 class="me-auto mb-0">Inventory</h1>
+    <a class="btn btn-primary" href="/inventory/create">Add item</a>
+    {{if or .RefreshOpen .IsAdmin}}
+    <form method="POST" action="/inventory/refresh-all">
+        {{csrfField}}
+        <button class="btn btn-outline-secondary" type="submit">Refresh all prices</button>
+    </form>
+    {{end}}
+</div>
 {{if .Items}}
-<table>
-    <thead>
-        <tr><th>Name</th><th>Quantity</th><th>Price</th><th>Cost</th><th>Actions</th></tr>
-    </thead>
-    <tbody>
-        {{range .Items}}
-        <tr>
-            <td>{{.Name}}</td>
-            <td>{{.Quantity}}</td>
-            <td>{{.CurrentPrice}}</td>
-            <td>{{.Cost}}</td>
-            <td>
-                <a href="/inventory/{{.ID}}/edit">Edit</a>
-                <form method="POST" action="/inventory/{{.ID}}/fetch-price">
-                    {{csrfField}}
-                    {{methodField "PATCH"}}
-                    <button type="submit">Fetch price</button>
-                </form>
-                <form method="POST" action="/inventory/{{.ID}}">
-                    {{csrfField}}
-                    {{methodField "DELETE"}}
-                    <button type="submit">Delete</button>
-                </form>
-            </td>
-        </tr>
-        {{end}}
-    </tbody>
-</table>
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <caption>Your sealed product, sorted by name</caption>
+        <thead>
+            <tr><th scope="col">Name</th><th scope="col" class="text-end">Quantity</th><th scope="col" class="text-end">Price</th><th scope="col" class="text-end">Cost</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+        </thead>
+        <tbody>
+            {{range .Items}}
+            <tr>
+                <td>{{.Name}}</td>
+                <td class="text-end">{{.Quantity}}</td>
+                <td class="text-end">{{.CurrentPrice}}</td>
+                <td class="text-end">{{.Cost}}</td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-primary" href="/inventory/{{.ID}}/edit" aria-label="Edit {{.Name}}">Edit</a>
+                    <form class="d-inline" method="POST" action="/inventory/{{.ID}}/fetch-price">
+                        {{csrfField}}
+                        {{methodField "PATCH"}}
+                        <button class="btn btn-sm btn-outline-secondary" type="submit" aria-label="Fetch price for {{.Name}}">Fetch price</button>
+                    </form>
+                    <form class="d-inline" method="POST" action="/inventory/{{.ID}}">
+                        {{csrfField}}
+                        {{methodField "DELETE"}}
+                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete {{.Name}}">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+</div>
 {{else}}
 <p>No items found for user</p>
 {{end}}

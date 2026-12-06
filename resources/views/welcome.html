@@ -1,16 +1,13 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="icon" href="/favicon.ico">
-        <title>mtgPrice</title>
-    </head>
-    <body>
-        <main>
-            <h1>mtgPrice</h1>
-            <p>Running on Laravel Go {{.LaravelVersion}}.</p>
-            <p><a href="/login">Log in</a> · <a href="/inventory">Inventory</a> · <a href="/dashboard">Dashboard</a></p>
-        </main>
-    </body>
-</html>
+{{template "layout" .}}
+
+
+{{define "content"}}
+<h1 class="mb-3">mtgPrice</h1>
+<p class="lead">Track your sealed Magic product and its market value.</p>
+<p class="text-body-secondary"><small>Running on Laravel Go {{.LaravelVersion}}.</small></p>
+<p>
+    <a class="btn btn-primary" href="/login">Log in</a>
+    <a class="btn btn-outline-secondary" href="/inventory">Inventory</a>
+    <a class="btn btn-outline-secondary" href="/dashboard">Dashboard</a>
+</p>
+{{end}}

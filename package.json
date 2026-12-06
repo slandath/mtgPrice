@@ -12,8 +12,7 @@
         "check:fix": "vp check --fix"
     },
     "dependencies": {
-        "@tailwindcss/vite": "^4.3.3",
-        "tailwindcss": "^4.3.3"
+        "bootstrap": "5.3.9"
     },
     "devDependencies": {
         "@types/node": "^22.13.5",

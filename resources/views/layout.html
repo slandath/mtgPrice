@@ -5,11 +5,29 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="icon" href="/favicon.ico">
         <title>mtgPrice</title>
+        {{vite "resources/css/app.css"}}
     </head>
     <body>
-        <nav><a href="/inventory">Inventory</a> {{with user}}<a href="/dashboard">Dashboard</a>{{else}}<a href="/login">Log in</a>{{end}}</nav>
-        {{with session "status"}}<p role="status">{{.}}</p>{{end}}
-        <main>
+        <nav class="navbar navbar-expand navbar-mtg" aria-label="Main">
+            <div class="container">
+                <a class="navbar-brand" href="/">mtgPrice</a>
+                <ul class="navbar-nav ms-auto">
+                    {{with user}}
+                    <li class="nav-item"><a class="nav-link" href="/inventory"{{if eq (shared "nav") "inventory"}} aria-current="page"{{end}}>Inventory</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/dashboard"{{if eq (shared "nav") "dashboard"}} aria-current="page"{{end}}>Dashboard</a></li>
+                    {{else}}
+                    <li class="nav-item"><a class="nav-link" href="/login"{{if eq (shared "nav") "login"}} aria-current="page"{{end}}>Log in</a></li>
+                    {{end}}
+                </ul>
+            </div>
+        </nav>
+        <main class="container py-4">
+            {{with session "status"}}
+            <div class="alert alert-success d-flex align-items-center gap-2" role="status">
+                <span class="flex-grow-1">{{.}}</span>
+                <input type="checkbox" class="btn-close" aria-label="Dismiss notification">
+            </div>
+            {{end}}
             {{block "content" .}}{{end}}
         </main>
     </body>

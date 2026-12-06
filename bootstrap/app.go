@@ -36,6 +36,7 @@ func Options() laravel.Options {
 			m.Proxies = []string{"*"}
 			m.Web.Append(auth.Session[models.User]{})
 			m.Web.Append(web.MiddlewareFunc(middleware.DenyBanned))
+			m.Web.Append(web.MiddlewareFunc(middleware.ShareNav))
 		},
 		Views: resources.Views,
 

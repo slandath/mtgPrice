@@ -1,7 +1,8 @@
 {{template "layout" .}}
 
+
 {{define "content"}}
-<h1>Log in</h1>
-<p><a href="/auth/github/redirect">Continue with GitHub</a></p>
-<p><a href="/auth/discord/redirect">Continue with Discord</a></p>
+<h1 class="mb-3">Log in</h1>
+<p><a class="btn btn-dark" href="/auth/github/redirect">Continue with GitHub</a></p>
+<p><a class="btn btn-discord" href="/auth/discord/redirect">Continue with Discord</a></p>
 {{end}}

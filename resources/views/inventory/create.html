@@ -1,13 +1,31 @@
 {{template "layout" .}}
 
+
 {{define "content"}}
-<h1>Add item</h1>
+<h1 class="mb-3">Add item</h1>
 <form method="POST" action="/inventory">
     {{csrfField}}
-    <label>Name <input name="name" value="{{old "name" .}}">{{with error "name"}}<span>{{.}}</span>{{end}}</label>
-    <label>Quantity <input name="quantity" value="{{old "quantity" .}}">{{with error "quantity"}}<span>{{.}}</span>{{end}}</label>
-    <label>Cost <input name="cost" value="{{old "cost" .}}">{{with error "cost"}}<span>{{.}}</span>{{end}}</label>
-    <label>URL <input name="url" value="{{old "url" .}}">{{with error "url"}}<span>{{.}}</span>{{end}}</label>
-    <button type="submit">Add</button>
+    <div class="mb-3">
+        <label class="form-label" for="name">Name</label>
+        <input class="form-control{{if error "name"}} is-invalid{{end}}" id="name" name="name" value="{{old "name" .}}"{{with error "name"}} aria-describedby="name-error"{{end}}>
+        {{with error "name"}}<div class="invalid-feedback" id="name-error">{{.}}</div>{{end}}
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="quantity">Quantity</label>
+        <input class="form-control{{if error "quantity"}} is-invalid{{end}}" id="quantity" name="quantity" inputmode="numeric" value="{{old "quantity" .}}"{{with error "quantity"}} aria-describedby="quantity-error"{{end}}>
+        {{with error "quantity"}}<div class="invalid-feedback" id="quantity-error">{{.}}</div>{{end}}
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="cost">Cost</label>
+        <input class="form-control{{if error "cost"}} is-invalid{{end}}" id="cost" name="cost" inputmode="decimal" value="{{old "cost" .}}"{{with error "cost"}} aria-describedby="cost-error"{{end}}>
+        {{with error "cost"}}<div class="invalid-feedback" id="cost-error">{{.}}</div>{{end}}
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="url">URL</label>
+        <input class="form-control{{if error "url"}} is-invalid{{end}}" id="url" name="url" inputmode="url" value="{{old "url" .}}"{{with error "url"}} aria-describedby="url-error"{{end}}>
+        {{with error "url"}}<div class="invalid-feedback" id="url-error">{{.}}</div>{{end}}
+    </div>
+    <button class="btn btn-primary" type="submit">Add</button>
+    <a class="btn btn-link" href="/inventory">Cancel</a>
 </form>
 {{end}}
