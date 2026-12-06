@@ -1,0 +1,13 @@
+{{template "layout" .}}
+
+{{define "content"}}
+<h1>Add item</h1>
+<form method="POST" action="/inventory">
+    {{csrfField}}
+    <label>Name <input name="name" value="{{old "name" .}}">{{with error "name"}}<span>{{.}}</span>{{end}}</label>
+    <label>Quantity <input name="quantity" value="{{old "quantity" .}}">{{with error "quantity"}}<span>{{.}}</span>{{end}}</label>
+    <label>Cost <input name="cost" value="{{old "cost" .}}">{{with error "cost"}}<span>{{.}}</span>{{end}}</label>
+    <label>URL <input name="url" value="{{old "url" .}}">{{with error "url"}}<span>{{.}}</span>{{end}}</label>
+    <button type="submit">Add</button>
+</form>
+{{end}}

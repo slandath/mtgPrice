@@ -1,0 +1,101 @@
+package services
+
+import (
+	"context"
+	"regexp"
+	"strconv"
+	"time"
+
+	"go.laravel.com/httpclient"
+	"go.laravel.com/model"
+	"go.laravel.com/numeric"
+
+	"app/models"
+)
+
+var productID = regexp.MustCompile(`/product/(\d+)`)
+
+type RefreshSummary struct {
+	Updated int
+	Failed  int
+	Total   int
+}
+
+type pricePoint struct {
+	PrintingType string `json:"printingType"`
+	MarketPrice  any    `json:"marketPrice"`
+}
+
+func (s *Services) FetchMarketPrice(ctx context.Context, productURL string) (numeric.Decimal, bool, error) {
+	match := productID.FindStringSubmatch(productURL)
+	if match == nil {
+		return numeric.New(0, 0), false, nil
+	}
+
+	res, err := httpclient.Timeout(10*time.Second).
+		Headers(map[string]string{
+			"User-Agent": "Mozilla/5.0",
+			"Origin":     "https://www.tcgplayer.com",
+			"Referer":    "https://www.tcgplayer.com/",
+		}).
+		AcceptJSON().
+		Get(ctx, "https://mpapi.tcgplayer.com/v2/product/"+match[1]+"/pricepoints")
+	if err != nil {
+		return numeric.New(0, 0), false, err
+	}
+
+	points, err := res.JSON[[]pricePoint]()
+	if err != nil {
+		return numeric.New(0, 0), false, err
+	}
+
+	for _, point := range points {
+		if point.PrintingType != "Normal" {
+			continue
+		}
+		price, ok := parsePrice(point.MarketPrice)
+		if !ok {
+			return numeric.New(0, 0), false, nil
+		}
+		return price, true, nil
+	}
+
+	return numeric.New(0, 0), false, nil
+}
+
+func parsePrice(value any) (numeric.Decimal, bool) {
+	switch price := value.(type) {
+	case float64:
+		parsed, err := numeric.Parse(strconv.FormatFloat(price, 'f', -1, 64))
+		return parsed, err == nil
+	case string:
+		parsed, err := numeric.Parse(price)
+		return parsed, err == nil
+	default:
+		return numeric.New(0, 0), false
+	}
+}
+
+func (s *Services) RefreshAllPrices(ctx context.Context) (RefreshSummary, error) {
+	items, err := model.Query[models.Inventory]().Get(ctx)
+	if err != nil {
+		return RefreshSummary{}, err
+	}
+
+	summary := RefreshSummary{Total: len(items)}
+	for i := range items {
+		price, ok, err := s.FetchMarketPrice(ctx, items[i].URL)
+		if err != nil || !ok {
+			summary.Failed++
+			continue
+		}
+		items[i].CurrentPrice = price
+		if err := model.Save(ctx, &items[i]); err != nil {
+			summary.Failed++
+			continue
+		}
+		summary.Updated++
+	}
+
+	return summary, nil
+}

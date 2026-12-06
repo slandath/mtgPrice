@@ -1,0 +1,272 @@
+package feature_test
+
+import (
+	"fmt"
+	"net/url"
+	"testing"
+
+	"go.laravel.com/feature"
+	"go.laravel.com/httpclienttest"
+	"go.laravel.com/laraveltest"
+	"go.laravel.com/model"
+	"go.laravel.com/numeric"
+
+	"app/database/factories"
+	"app/features"
+	"app/models"
+	"app/tests"
+)
+
+func createUser(t testing.TB, client *laraveltest.Client, mutate func(*models.User)) *models.User {
+	t.Helper()
+	user := client.Create(factories.User, func(user *models.User) {
+		if mutate != nil {
+			mutate(user)
+		}
+	})
+	return &user
+}
+
+func createItem(t testing.TB, client *laraveltest.Client, user *models.User) *models.Inventory {
+	t.Helper()
+	item := client.Create(factories.Inventory, func(item *models.Inventory) {
+		item.UserID = user.ID
+	})
+	return &item
+}
+
+func itemForm(name string, quantity int64, cost, productURL string) url.Values {
+	return url.Values{
+		"name":     {name},
+		"quantity": {fmt.Sprint(quantity)},
+		"cost":     {cost},
+		"url":      {productURL},
+	}
+}
+
+func findItem(t testing.TB, client *laraveltest.Client, id int64) models.Inventory {
+	t.Helper()
+	item, err := model.Query[models.Inventory]().WhereEq("id", id).Sole(client.Context())
+	if err != nil {
+		t.Fatalf("reading inventory item: %v", err)
+	}
+	return item
+}
+
+func countItems(t testing.TB, client *laraveltest.Client, user *models.User) int {
+	t.Helper()
+	items, err := model.Query[models.Inventory]().WhereEq("user_id", user.ID).Get(client.Context())
+	if err != nil {
+		t.Fatalf("counting inventory items: %v", err)
+	}
+	return len(items)
+}
+
+func fakePrices(client *laraveltest.Client, marketPrice float64) {
+	httpclienttest.New(client).Respond("mpapi.tcgplayer.com/*", httpclienttest.JSON([]map[string]any{
+		{"printingType": "Foil", "marketPrice": 99.99},
+		{"printingType": "Normal", "marketPrice": marketPrice},
+	}))
+}
+
+func TestGuestsAreRedirectedToLogin(t *testing.T) {
+	client := tests.New(t)
+
+	client.Get("/inventory").AssertRedirect("/login")
+}
+
+func TestUsersSeeOnlyTheirOwnInventory(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	other := createUser(t, client, nil)
+	client.Create(factories.Inventory, func(item *models.Inventory) {
+		item.UserID = user.ID
+		item.Name = "Black Lotus"
+	})
+	client.Create(factories.Inventory, func(item *models.Inventory) {
+		item.UserID = other.ID
+		item.Name = "Ancestral Recall"
+	})
+
+	client.ActingAs(user).Get("/inventory").AssertOK().
+		AssertSee("Black Lotus").
+		AssertDontSee("Ancestral Recall")
+}
+
+func TestEmptyInventoryShowsEmptyMessage(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+
+	client.ActingAs(user).Get("/inventory").AssertOK().
+		AssertSee("No items found for user")
+}
+
+func TestStoreCreatesItem(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+
+	client.ActingAs(user).
+		Post("/inventory", itemForm("Lightning Bolt", 4, "19.99", "https://www.tcgplayer.com/product/12345/magic-test-card")).
+		AssertRedirect("/inventory")
+
+	client.ActingAs(user).Get("/inventory").AssertOK().AssertSee("Lightning Bolt")
+	if got := countItems(t, client, user); got != 1 {
+		t.Fatalf("expected 1 item, got %d", got)
+	}
+}
+
+func TestStoreRejectsInvalidInput(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	valid := "https://www.tcgplayer.com/product/12345/magic-test-card"
+
+	cases := map[string]url.Values{
+		"empty name":    itemForm("", 1, "1.00", valid),
+		"name too long": itemForm(string(make([]byte, 101)), 1, "1.00", valid),
+		"zero quantity": itemForm("Bolt", 0, "1.00", valid),
+		"bad url":       itemForm("Bolt", 1, "1.00", "not-a-url"),
+		"missing cost": url.Values{
+			"name":     {"Bolt"},
+			"quantity": {"1"},
+			"url":      {valid},
+		},
+	}
+
+	for name, form := range cases {
+		t.Run(name, func(t *testing.T) {
+			client.ActingAs(user).WithoutRedirects().Post("/inventory", form).AssertStatus(302)
+
+			if got := countItems(t, client, user); got != 0 {
+				t.Fatalf("expected no items after invalid input, got %d", got)
+			}
+		})
+	}
+}
+
+func TestUpdateItem(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	item := createItem(t, client, user)
+
+	client.ActingAs(user).
+		Patch(fmt.Sprintf("/inventory/%d", item.ID), url.Values{"name": {"Shock"}}).
+		AssertRedirect("/inventory")
+
+	if got := findItem(t, client, item.ID); got.Name != "Shock" {
+		t.Fatalf("expected name Shock, got %q", got.Name)
+	}
+}
+
+func TestUpdateRejectsOtherUsersItems(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	other := createUser(t, client, nil)
+	item := createItem(t, client, other)
+
+	client.ActingAs(user).
+		Patch(fmt.Sprintf("/inventory/%d", item.ID), url.Values{"name": {"Shock"}}).
+		AssertStatus(404)
+
+	if got := findItem(t, client, item.ID); got.Name == "Shock" {
+		t.Fatal("other user's item was modified")
+	}
+}
+
+func TestUpdateRejectsBadIDs(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+
+	client.ActingAs(user).Patch("/inventory/abc", url.Values{"name": {"Shock"}}).AssertStatus(400)
+	client.ActingAs(user).Patch("/inventory/999999", url.Values{"name": {"Shock"}}).AssertStatus(404)
+}
+
+func TestDestroyItem(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	other := createUser(t, client, nil)
+	own := createItem(t, client, user)
+	theirs := createItem(t, client, other)
+
+	client.ActingAs(user).Delete(fmt.Sprintf("/inventory/%d", theirs.ID)).AssertStatus(404)
+	client.ActingAs(user).Delete(fmt.Sprintf("/inventory/%d", own.ID)).AssertRedirect("/inventory")
+
+	if got := countItems(t, client, user); got != 0 {
+		t.Fatalf("expected 0 items after delete, got %d", got)
+	}
+	if got := countItems(t, client, other); got != 1 {
+		t.Fatalf("expected other's item to survive, got %d", got)
+	}
+}
+
+func TestFetchPriceUpdatesItem(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	item := createItem(t, client, user)
+	fakePrices(client, 12.5)
+
+	client.ActingAs(user).
+		Patch(fmt.Sprintf("/inventory/%d/fetch-price", item.ID), nil).
+		AssertRedirect("/inventory")
+
+	if got := findItem(t, client, item.ID); !got.CurrentPrice.Equal(numeric.New(1250, 2)) {
+		t.Fatalf("expected price 12.50, got %s", got.CurrentPrice.String())
+	}
+}
+
+func TestFetchPriceHandlesUnfetchableURL(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	item := client.Create(factories.Inventory, func(item *models.Inventory) {
+		item.UserID = user.ID
+		item.URL = "https://example.com/not-a-product"
+	})
+	fakePrices(client, 12.5)
+
+	client.ActingAs(user).
+		Patch(fmt.Sprintf("/inventory/%d/fetch-price", item.ID), nil).
+		AssertRedirect("/inventory")
+
+	if got := findItem(t, client, item.ID); !got.CurrentPrice.Equal(numeric.New(0, 0)) {
+		t.Fatalf("expected price to stay 0.00, got %s", got.CurrentPrice.String())
+	}
+}
+
+func TestRefreshAllIsAdminOnlyByDefault(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	fakePrices(client, 12.5)
+	item := createItem(t, client, user)
+
+	client.ActingAs(user).Post("/inventory/refresh-all", nil).AssertStatus(403)
+
+	if got := findItem(t, client, item.ID); !got.CurrentPrice.Equal(numeric.New(0, 0)) {
+		t.Fatal("prices changed without a refresh")
+	}
+}
+
+func TestAdminCanRefreshAll(t *testing.T) {
+	client := tests.New(t)
+	admin := createUser(t, client, func(user *models.User) { user.Role = "admin" })
+	fakePrices(client, 12.5)
+	item := createItem(t, client, admin)
+
+	client.ActingAs(admin).Post("/inventory/refresh-all", nil).AssertRedirect("/inventory")
+
+	if got := findItem(t, client, item.ID); !got.CurrentPrice.Equal(numeric.New(1250, 2)) {
+		t.Fatalf("expected price 12.50, got %s", got.CurrentPrice.String())
+	}
+}
+
+func TestRefreshAllOpensViaFeatureFlag(t *testing.T) {
+	client := tests.New(t)
+	feature.Fake(client.Context(), features.RefreshAllOpen, true)
+	user := createUser(t, client, nil)
+	fakePrices(client, 12.5)
+	item := createItem(t, client, user)
+
+	client.ActingAs(user).Post("/inventory/refresh-all", nil).AssertRedirect("/inventory")
+
+	if got := findItem(t, client, item.ID); !got.CurrentPrice.Equal(numeric.New(1250, 2)) {
+		t.Fatalf("expected price 12.50, got %s", got.CurrentPrice.String())
+	}
+}

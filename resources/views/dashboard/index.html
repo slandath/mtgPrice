@@ -1,0 +1,14 @@
+{{template "layout" .}}
+
+{{define "content"}}
+<h1>Dashboard</h1>
+<p>Welcome, {{.Name}}.</p>
+<p>Items: {{.ItemCount}}</p>
+<p>Total cost: {{.TotalCost}}</p>
+<p>Total value: {{.TotalValue}}</p>
+<p><a href="/inventory">Inventory</a></p>
+<form method="POST" action="/logout">
+    {{csrfField}}
+    <button type="submit">Log out</button>
+</form>
+{{end}}

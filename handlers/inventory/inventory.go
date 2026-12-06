@@ -1,0 +1,212 @@
+package inventory
+
+import (
+	"net/http"
+	"strconv"
+
+	"go.laravel.com/db"
+	"go.laravel.com/feature"
+	"go.laravel.com/model"
+	"go.laravel.com/numeric"
+	"go.laravel.com/queue"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
+
+	"app/features"
+	"app/jobs"
+	"app/models"
+	"app/services"
+)
+
+type StoreInventory struct {
+	Name     string          `json:"name"`
+	Quantity int64           `json:"quantity"`
+	Cost     numeric.Decimal `json:"cost"`
+	URL      string          `json:"url"`
+}
+
+func (f *StoreInventory) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Name, rule.Required, rule.Max(100)),
+		rule.Field(&f.Quantity, rule.Required, rule.Min(1)),
+		rule.Field(&f.Cost, rule.Required, rule.Min(0)),
+		rule.Field(&f.URL, rule.Required, rule.URL),
+	)
+}
+
+type UpdateInventory struct {
+	Name     validation.Sometimes[string]          `json:"name"`
+	Quantity validation.Sometimes[int64]           `json:"quantity"`
+	Cost     validation.Sometimes[numeric.Decimal] `json:"cost"`
+}
+
+func (f *UpdateInventory) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Name, rule.Required, rule.Max(100)),
+		rule.Field(&f.Quantity, rule.Required, rule.Min(1)),
+		rule.Field(&f.Cost, rule.Required, rule.Min(0)),
+	)
+}
+
+type IndexPage struct {
+	Items       []models.Inventory
+	RefreshOpen bool
+	IsAdmin     bool
+}
+
+func Index(r *web.Request) *web.Response {
+	user := models.CurrentUser(r)
+
+	items, err := model.Query[models.Inventory]().
+		WhereEq("user_id", user.ID).
+		OrderBy("name").
+		OrderBy("id").
+		Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	open, err := feature.Active(r, features.RefreshAllOpen)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.View("inventory.index", IndexPage{Items: items, RefreshOpen: open, IsAdmin: user.IsAdmin()})
+}
+
+func Create(r *web.Request) *web.Response {
+	return web.View("inventory.create", nil)
+}
+
+func Store(r *web.Request) *web.Response {
+	form, err := r.Validate[StoreInventory]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	user := models.CurrentUser(r)
+	item := models.Inventory{
+		UserID:   user.ID,
+		Name:     form.Name,
+		Quantity: form.Quantity,
+		Cost:     form.Cost,
+		URL:      form.URL,
+	}
+	if err := model.Create(r, &item); err != nil {
+		return web.Fail(err)
+	}
+
+	return web.Redirect("/inventory")
+}
+
+func Edit(r *web.Request) *web.Response {
+	item, err := findItem(r)
+	if err != nil {
+		return err
+	}
+
+	return web.View("inventory.edit", item)
+}
+
+func Update(r *web.Request) *web.Response {
+	item, failure := findItem(r)
+	if failure != nil {
+		return failure
+	}
+
+	form, err := r.Validate[UpdateInventory]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	if name, ok := form.Name.Get(); ok {
+		item.Name = name
+	}
+	if quantity, ok := form.Quantity.Get(); ok {
+		item.Quantity = quantity
+	}
+	if cost, ok := form.Cost.Get(); ok {
+		item.Cost = cost
+	}
+	if err := model.Save(r, &item); err != nil {
+		return web.Fail(err)
+	}
+
+	return web.Redirect("/inventory")
+}
+
+func Destroy(r *web.Request) *web.Response {
+	item, failure := findItem(r)
+	if failure != nil {
+		return failure
+	}
+
+	if err := model.Delete(r, &item); err != nil {
+		return web.Fail(err)
+	}
+
+	return web.Redirect("/inventory")
+}
+
+func FetchPrice(r *web.Request) *web.Response {
+	item, failure := findItem(r)
+	if failure != nil {
+		return failure
+	}
+
+	price, ok, err := services.From(r).FetchMarketPrice(r, item.URL)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if !ok {
+		return web.Redirect("/inventory").WithError("url", "Could not fetch price.")
+	}
+
+	item.CurrentPrice = price
+	if err := model.Save(r, &item); err != nil {
+		return web.Fail(err)
+	}
+
+	return web.Redirect("/inventory").With("status", "Price updated.")
+}
+
+func RefreshAll(r *web.Request) *web.Response {
+	user := models.CurrentUser(r)
+
+	open, err := feature.Active(r, features.RefreshAllOpen)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if !user.IsAdmin() && !open {
+		return web.Abort(http.StatusForbidden)
+	}
+
+	if _, err := queue.Dispatch(r, jobs.RefreshPrices{}); err != nil {
+		return web.Fail(err)
+	}
+
+	return web.Redirect("/inventory").With("status", "Price refresh queued.")
+}
+
+func findItem(r *web.Request) (models.Inventory, *web.Response) {
+	id, err := strconv.ParseInt(r.PathValue("item"), 10, 64)
+	if err != nil {
+		failure := web.Abort(http.StatusBadRequest)
+		return models.Inventory{}, failure
+	}
+
+	item, err := model.Query[models.Inventory]().
+		WhereEq("user_id", models.CurrentUser(r).ID).
+		WhereEq("id", id).
+		First(r)
+	if err != nil {
+		if db.IsNotFound(err) {
+			failure := web.Abort(http.StatusNotFound)
+			return models.Inventory{}, failure
+		}
+		return models.Inventory{}, web.Fail(err)
+	}
+
+	return item, nil
+}

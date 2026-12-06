@@ -1,0 +1,44 @@
+{{template "layout" .}}
+
+{{define "content"}}
+<h1>Inventory</h1>
+<p><a href="/inventory/create">Add item</a></p>
+{{if or .RefreshOpen .IsAdmin}}
+<form method="POST" action="/inventory/refresh-all">
+    {{csrfField}}
+    <button type="submit">Refresh all prices</button>
+</form>
+{{end}}
+{{if .Items}}
+<table>
+    <thead>
+        <tr><th>Name</th><th>Quantity</th><th>Price</th><th>Cost</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+        {{range .Items}}
+        <tr>
+            <td>{{.Name}}</td>
+            <td>{{.Quantity}}</td>
+            <td>{{.CurrentPrice}}</td>
+            <td>{{.Cost}}</td>
+            <td>
+                <a href="/inventory/{{.ID}}/edit">Edit</a>
+                <form method="POST" action="/inventory/{{.ID}}/fetch-price">
+                    {{csrfField}}
+                    {{methodField "PATCH"}}
+                    <button type="submit">Fetch price</button>
+                </form>
+                <form method="POST" action="/inventory/{{.ID}}">
+                    {{csrfField}}
+                    {{methodField "DELETE"}}
+                    <button type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {{end}}
+    </tbody>
+</table>
+{{else}}
+<p>No items found for user</p>
+{{end}}
+{{end}}
