@@ -17,9 +17,8 @@ is the person running this checklist (record the name in the log below).
 - [ ] Rehearsal done at least once against a production copy:
   `import:betterauth --source=<copy-DSN> --dry-run`, then a full rehearsal
   import into a scratch database with clean reconciliation.
-- [ ] User notice sent: forced re-login, what changes (same data, new login),
-  window start time and expected length.
-- [ ] Rollback decision-maker named and reachable. Suggested triggers: import
+- [x] User notice: single user (the operator) — self-notified, no broadcast needed.
+- [x] Rollback decision-maker: the operator. Triggers: import
   reconciliation fails, `/up` unhealthy 10 minutes after switch, login broken
   for either provider, inventory counts wrong on spot check.
 
