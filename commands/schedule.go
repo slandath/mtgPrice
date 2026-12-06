@@ -9,5 +9,5 @@ import (
 )
 
 func Schedule(ctx context.Context, s *schedule.Schedule) {
-	s.Job(jobs.RefreshPrices{}).Hourly()
+	s.Job(jobs.RefreshPrices{}).Weekly()
 }
