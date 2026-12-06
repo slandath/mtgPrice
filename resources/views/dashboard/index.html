@@ -1,14 +1,19 @@
 {{template "layout" .}}
 
+
 {{define "content"}}
-<h1>Dashboard</h1>
-<p>Welcome, {{.Name}}.</p>
-<p>Items: {{.ItemCount}}</p>
-<p>Total cost: {{.TotalCost}}</p>
-<p>Total value: {{.TotalValue}}</p>
-<p><a href="/inventory">Inventory</a></p>
+<h1 class="mb-3">Dashboard</h1>
+<p class="lead">Welcome, {{.Name}}.</p>
+<dl class="row">
+    <dt class="col-6 col-sm-3">Items</dt><dd class="col-6 col-sm-9">{{.ItemCount}}</dd>
+    <dt class="col-6 col-sm-3">Total cost</dt><dd class="col-6 col-sm-9">{{.TotalCost}}</dd>
+    <dt class="col-6 col-sm-3">Total value</dt><dd class="col-6 col-sm-9">{{.TotalValue}}</dd>
+</dl>
+<p>
+    <a class="btn btn-primary" href="/inventory">Inventory</a>
+</p>
 <form method="POST" action="/logout">
     {{csrfField}}
-    <button type="submit">Log out</button>
+    <button class="btn btn-outline-secondary" type="submit">Log out</button>
 </form>
 {{end}}
