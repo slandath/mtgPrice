@@ -68,5 +68,7 @@ is the person running this checklist (record the name in the log below).
 | 2026-12-06 | Freeze old backend (`railway down`) | 404, verified dark | operator + agent |
 | 2026-12-06 | Snapshot frozen DB → `~/mtgprice-cutover/mtgprice-freeze-20261206-122810.dump` (22KB) | counts: 1 user, 1 account, 72 items | agent |
 | 2026-12-06 | Live import `./app import:betterauth` from frozen copy | 1 user, 72/72 items, 0 mismatches, exit 0 | agent |
-| 2026-12-06 | Verified production DB (1 user, 72 linked items); temp proxy removed | counts match | agent | --- |
+| 2026-12-06 | Verified production DB (1 user, 72 linked items); temp proxy removed | counts match | agent |
+| 2026-12-06 | Traffic switch: user logged in via GitHub on the new URL | login works | operator |
+| 2026-12-06 | Worker confirmed processing from `database:default` queue | running | agent | --- |
 | | | | |
