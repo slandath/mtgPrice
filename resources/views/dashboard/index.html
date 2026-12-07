@@ -1,13 +1,74 @@
 {{template "layout" .}}
 
+{{define "active-nav"}}dashboard{{end}}
 
 {{define "content"}}
 <h1 class="mb-3">Dashboard</h1>
 <p class="lead">Welcome, {{.Name}}.</p>
-<dl class="row">
-    <dt class="col-6 col-sm-3">Items</dt><dd class="col-6 col-sm-9">{{.ItemCount}}</dd>
-    <dt class="col-6 col-sm-3">Total cost</dt><dd class="col-6 col-sm-9">{{money .TotalCost}}</dd>
-    <dt class="col-6 col-sm-3">Total value</dt><dd class="col-6 col-sm-9">{{money .TotalValue}}</dd>
-</dl>
-<p>Use the menu to browse your inventory or log out.</p>
+
+<div class="row row-cols-2 row-cols-lg-5 g-3 mb-4">
+    <div class="col"><div class="card h-100"><div class="card-body">
+        <h2 class="card-title h6 text-body-secondary">Items</h2>
+        <p class="card-text fs-4 mb-0">{{.Summary.ItemCount}}</p>
+    </div></div></div>
+    <div class="col"><div class="card h-100"><div class="card-body">
+        <h2 class="card-title h6 text-body-secondary">Market value</h2>
+        <p class="card-text fs-4 mb-0">{{money .Summary.MarketValue}}</p>
+    </div></div></div>
+    <div class="col"><div class="card h-100"><div class="card-body">
+        <h2 class="card-title h6 text-body-secondary">Cost basis</h2>
+        <p class="card-text fs-4 mb-0">{{money .Summary.CostBasis}}</p>
+    </div></div></div>
+    <div class="col"><div class="card h-100"><div class="card-body">
+        <h2 class="card-title h6 text-body-secondary">Unrealized gain</h2>
+        <p class="card-text fs-4 mb-0">{{money .Summary.Gain}}</p>
+    </div></div></div>
+    <div class="col"><div class="card h-100"><div class="card-body">
+        <h2 class="card-title h6 text-body-secondary">Return</h2>
+        <p class="card-text fs-4 mb-0">{{printf "%.2f%%" .Summary.GainPct}}</p>
+    </div></div></div>
+</div>
+
+{{if .HasCharts}}
+<div class="row g-3 mb-4">
+    <div class="col-12 col-lg-4"><div class="card h-100"><div class="card-body">
+        <h2 class="card-title h6">Top positions</h2>
+        <div class="chart">{{.TopChart}}</div>
+    </div></div></div>
+    <div class="col-12 col-md-6 col-lg-4"><div class="card h-100"><div class="card-body">
+        <h2 class="card-title h6">Biggest gainers</h2>
+        <div class="chart">{{.GainersChart}}</div>
+    </div></div></div>
+    <div class="col-12 col-md-6 col-lg-4"><div class="card h-100"><div class="card-body">
+        <h2 class="card-title h6">Biggest losers</h2>
+        <div class="chart">{{.LosersChart}}</div>
+    </div></div></div>
+</div>
+{{end}}
+
+<h2 class="h4 mb-3">Holdings</h2>
+{{if .Holdings}}
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <caption>Every holding with quantity-weighted cost, value, and unrealized gain</caption>
+        <thead>
+            <tr><th scope="col">Name</th><th scope="col">Qty</th><th scope="col">Cost</th><th scope="col">Value</th><th scope="col">Gain</th><th scope="col">Return</th></tr>
+        </thead>
+        <tbody>
+            {{range .Holdings}}
+            <tr>
+                <td><span class="item-name d-inline-block text-truncate align-middle" title="{{.Item.Name}}">{{.Item.Name}}</span></td>
+                <td>{{.Item.Quantity}}</td>
+                <td>{{money .Cost}}</td>
+                <td>{{money .Value}}</td>
+                <td>{{money .Gain}}</td>
+                <td>{{printf "%.2f%%" .GainPct}}</td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+</div>
+{{else}}
+<p>No items yet. <a href="/inventory/create">Add your first item</a>.</p>
+{{end}}
 {{end}}
