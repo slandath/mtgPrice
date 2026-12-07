@@ -1,6 +1,6 @@
-# Dashboard metrics and insights — Draft
+# Dashboard metrics and insights — Final
 
-**Status:** Draft (interview in progress)
+**Status:** Final (accepted 2026-12-06)
 **Date started:** 2026-12-06
 
 ## Goal
