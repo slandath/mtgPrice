@@ -48,6 +48,12 @@
     cursor: pointer;
 }
 
+.chart svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
 .item-name {
     max-width: 24rem;
 }

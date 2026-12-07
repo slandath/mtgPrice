@@ -17,6 +17,14 @@ var (
 	brick   = color.RGBA{R: 0xdc, G: 0x35, B: 0x45, A: 0xff}
 )
 
+func shorten(name string) string {
+	runes := []rune(name)
+	if len(runes) > 22 {
+		return string(runes[:21]) + "…"
+	}
+	return name
+}
+
 func barChart(title string, names []string, values []float64, fill color.Color) (string, error) {
 	p := plot.New()
 	p.Title.Text = title
@@ -47,11 +55,7 @@ func chartLabels(holdings []Holding, value func(Holding) float64) ([]string, []f
 	names := make([]string, 0, len(holdings))
 	values := make([]float64, 0, len(holdings))
 	for _, holding := range holdings {
-		name := holding.Item.Name
-		if len(name) > 22 {
-			name = name[:21] + "…"
-		}
-		names = append(names, name)
+		names = append(names, shorten(holding.Item.Name))
 		values = append(values, value(holding))
 	}
 	return names, values

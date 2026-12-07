@@ -64,6 +64,18 @@ func TestSummarizeHandlesZeroCost(t *testing.T) {
 	}
 }
 
+func TestShortenKeepsCharacterBoundaries(t *testing.T) {
+	if got := shorten("Short"); got != "Short" {
+		t.Fatalf("short names must pass through, got %q", got)
+	}
+	long := "abcdefghijklmnopqrstéab"
+	got := shorten(long)
+	want := string([]rune(long)[:21]) + "…"
+	if got != want {
+		t.Fatalf("expected %q, got %q", want, got)
+	}
+}
+
 func TestGainersAndLosers(t *testing.T) {
 	items := []models.Inventory{
 		testItem("Winner", 1, numeric.New(100, 2), numeric.New(500, 2)),

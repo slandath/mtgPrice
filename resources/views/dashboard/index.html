@@ -33,15 +33,15 @@
 <div class="row g-3 mb-4">
     <div class="col-12 col-lg-4"><div class="card h-100"><div class="card-body">
         <h2 class="card-title h6">Top positions</h2>
-        {{.TopChart}}
+        <div class="chart">{{.TopChart}}</div>
     </div></div></div>
     <div class="col-12 col-md-6 col-lg-4"><div class="card h-100"><div class="card-body">
         <h2 class="card-title h6">Biggest gainers</h2>
-        {{.GainersChart}}
+        <div class="chart">{{.GainersChart}}</div>
     </div></div></div>
     <div class="col-12 col-md-6 col-lg-4"><div class="card h-100"><div class="card-body">
         <h2 class="card-title h6">Biggest losers</h2>
-        {{.LosersChart}}
+        <div class="chart">{{.LosersChart}}</div>
     </div></div></div>
 </div>
 {{end}}
