@@ -9,11 +9,5 @@
     <dt class="col-6 col-sm-3">Total cost</dt><dd class="col-6 col-sm-9">{{money .TotalCost}}</dd>
     <dt class="col-6 col-sm-3">Total value</dt><dd class="col-6 col-sm-9">{{money .TotalValue}}</dd>
 </dl>
-<p>
-    <a class="btn btn-primary" href="/inventory">Inventory</a>
-</p>
-<form method="POST" action="/logout">
-    {{csrfField}}
-    <button class="btn btn-outline-secondary" type="submit">Log out</button>
-</form>
+<p>Use the menu to browse your inventory or log out.</p>
 {{end}}
