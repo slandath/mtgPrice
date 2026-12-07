@@ -49,22 +49,40 @@ func (f *UpdateInventory) Rules() validation.Rules {
 	)
 }
 
+type PageLink struct {
+	Number  int
+	URL     string
+	Current bool
+}
+
 type IndexPage struct {
 	Items       []models.Inventory
 	RefreshOpen bool
 	IsAdmin     bool
+	Page        int
+	LastPage    int
+	Total       int
+	PrevURL     string
+	NextURL     string
+	Pages       []PageLink
 }
+
+const inventoryPageSize = 20
 
 func Index(r *web.Request) *web.Response {
 	user := models.CurrentUser(r)
 
-	items, err := model.Query[models.Inventory]().
+	paginator, err := model.Query[models.Inventory]().
 		WhereEq("user_id", user.ID).
 		OrderBy("name").
 		OrderBy("id").
-		Get(r)
+		Paginate(r, r.Page(inventoryPageSize))
 	if err != nil {
 		return web.Fail(err)
+	}
+
+	if paginator.LastPage() > 0 && paginator.CurrentPage() > paginator.LastPage() {
+		return web.Redirect(paginator.URL(paginator.LastPage()))
 	}
 
 	open, err := feature.Active(r, features.RefreshAllOpen)
@@ -72,7 +90,26 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.View("inventory.index", IndexPage{Items: items, RefreshOpen: open, IsAdmin: user.IsAdmin()})
+	pages := make([]PageLink, 0, paginator.LastPage())
+	for number := 1; number <= paginator.LastPage(); number++ {
+		pages = append(pages, PageLink{
+			Number:  number,
+			URL:     paginator.URL(number),
+			Current: number == paginator.CurrentPage(),
+		})
+	}
+
+	return web.View("inventory.index", IndexPage{
+		Items:       paginator.Items(),
+		RefreshOpen: open,
+		IsAdmin:     user.IsAdmin(),
+		Page:        paginator.CurrentPage(),
+		LastPage:    paginator.LastPage(),
+		Total:       paginator.Total(),
+		PrevURL:     paginator.PreviousPageURL(),
+		NextURL:     paginator.NextPageURL(),
+		Pages:       pages,
+	})
 }
 
 func Create(r *web.Request) *web.Response {

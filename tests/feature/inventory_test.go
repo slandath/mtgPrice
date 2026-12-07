@@ -91,7 +91,40 @@ func TestUsersSeeOnlyTheirOwnInventory(t *testing.T) {
 	client.ActingAs(user).Get("/inventory").AssertOK().
 		AssertSee("Black Lotus").
 		AssertDontSee("Ancestral Recall").
-		AssertSee("aria-current=\"page\"")
+		AssertSee("aria-current=\"page\"").
+		AssertSee("$19.99").
+		AssertSee("bi-pencil")
+}
+
+func TestInventoryPaginates(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	for i := 1; i <= 25; i++ {
+		name := "Item " + fmt.Sprintf("%02d", i)
+		client.Create(factories.Inventory, func(item *models.Inventory) {
+			item.UserID = user.ID
+			item.Name = name
+		})
+	}
+
+	client.ActingAs(user).Get("/inventory").AssertOK().
+		AssertSee("Item 01").
+		AssertDontSee("Item 25").
+		AssertSee("Page 1 of 2")
+
+	client.ActingAs(user).Get("/inventory?page=2").AssertOK().
+		AssertSee("Item 25").
+		AssertDontSee("Item 01").
+		AssertSee("Page 2 of 2")
+}
+
+func TestInventoryClampsBeyondLastPage(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	createItem(t, client, user)
+
+	client.ActingAs(user).Get("/inventory?page=99").AssertOK().
+		AssertSee("Page 1 of 1")
 }
 
 func TestEmptyInventoryShowsEmptyMessage(t *testing.T) {

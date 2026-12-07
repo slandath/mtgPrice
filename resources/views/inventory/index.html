@@ -1,5 +1,6 @@
 {{template "layout" .}}
 
+{{define "active-nav"}}inventory{{end}}
 
 {{define "content"}}
 <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
@@ -22,21 +23,21 @@
         <tbody>
             {{range .Items}}
             <tr>
-                <td>{{.Name}}</td>
+                <td><span class="item-name d-inline-block text-truncate align-middle" title="{{.Name}}">{{.Name}}</span></td>
                 <td class="text-end">{{.Quantity}}</td>
-                <td class="text-end">{{.CurrentPrice}}</td>
-                <td class="text-end">{{.Cost}}</td>
+                <td class="text-end">{{money .CurrentPrice}}</td>
+                <td class="text-end">{{money .Cost}}</td>
                 <td class="text-end text-nowrap">
-                    <a class="btn btn-sm btn-outline-primary" href="/inventory/{{.ID}}/edit" aria-label="Edit {{.Name}}">Edit</a>
+                    <a class="btn btn-sm btn-outline-primary" href="/inventory/{{.ID}}/edit" aria-label="Edit {{.Name}}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
                     <form class="d-inline" method="POST" action="/inventory/{{.ID}}/fetch-price">
                         {{csrfField}}
                         {{methodField "PATCH"}}
-                        <button class="btn btn-sm btn-outline-secondary" type="submit" aria-label="Fetch price for {{.Name}}">Fetch price</button>
+                        <button class="btn btn-sm btn-outline-secondary" type="submit" aria-label="Fetch price for {{.Name}}"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></button>
                     </form>
                     <form class="d-inline" method="POST" action="/inventory/{{.ID}}">
                         {{csrfField}}
                         {{methodField "DELETE"}}
-                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete {{.Name}}">Delete</button>
+                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete {{.Name}}"><i class="bi bi-trash" aria-hidden="true"></i></button>
                     </form>
                 </td>
             </tr>
@@ -44,6 +45,24 @@
         </tbody>
     </table>
 </div>
+{{if gt .Total 0}}
+<p class="text-body-secondary">Page {{.Page}} of {{.LastPage}} · {{.Total}} items</p>
+{{end}}
+{{if gt .LastPage 1}}
+<nav aria-label="Inventory pages">
+    <ul class="pagination flex-wrap">
+        <li class="page-item{{if not .PrevURL}} disabled{{end}}">
+            {{if .PrevURL}}<a class="page-link" href="{{.PrevURL}}">Previous</a>{{else}}<span class="page-link" aria-disabled="true">Previous</span>{{end}}
+        </li>
+        {{range .Pages}}
+        <li class="page-item{{if .Current}} active{{end}}"{{if .Current}} aria-current="page"{{end}}><a class="page-link" href="{{.URL}}">{{.Number}}</a></li>
+        {{end}}
+        <li class="page-item{{if not .NextURL}} disabled{{end}}">
+            {{if .NextURL}}<a class="page-link" href="{{.NextURL}}">Next</a>{{else}}<span class="page-link" aria-disabled="true">Next</span>{{end}}
+        </li>
+    </ul>
+</nav>
+{{end}}
 {{else}}
 <p>No items found for user</p>
 {{end}}

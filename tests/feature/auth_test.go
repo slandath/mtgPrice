@@ -31,7 +31,8 @@ func TestLoginPageShowsProviders(t *testing.T) {
 
 	client.Get("/login").AssertOK().
 		AssertSee("Continue with GitHub").
-		AssertSee("Continue with Discord")
+		AssertSee("Continue with Discord").
+		AssertSee("Close navigation")
 }
 
 func TestLoggedInUsersLeaveTheLoginPage(t *testing.T) {

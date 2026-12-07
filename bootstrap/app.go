@@ -1,12 +1,16 @@
 package bootstrap
 
 import (
+	"context"
+	"html/template"
+
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/auth/social"
 	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"go.laravel.com/db/postgres"
+	"go.laravel.com/numeric"
 	"go.laravel.com/web"
 
 	"app/commands"
@@ -39,6 +43,13 @@ func Options() laravel.Options {
 			m.Web.Append(web.MiddlewareFunc(middleware.ShareNav))
 		},
 		Views: resources.Views,
+		ViewFuncs: func(ctx context.Context) template.FuncMap {
+			return template.FuncMap{
+				"money": func(price numeric.Decimal) string {
+					return "$" + price.String()
+				},
+			}
+		},
 
 		Drivers:    []db.Driver{postgres.Driver},
 		Migrations: migrations.All,
