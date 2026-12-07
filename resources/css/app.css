@@ -1,4 +1,5 @@
 @import 'bootstrap/dist/css/bootstrap.min.css';
+@import 'bootstrap-icons/font/bootstrap-icons.min.css';
 
 :root {
     --bs-primary: #065f46;
@@ -40,6 +41,42 @@
 
 .alert:has(> .btn-close:checked) {
     display: none;
+}
+
+.nav-drawer {
+    visibility: hidden;
+}
+
+#navToggle:checked ~ .nav-drawer {
+    visibility: visible;
+    transform: none;
+}
+
+.nav-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1040;
+    background: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+        opacity 0.3s ease-in-out,
+        visibility 0.3s;
+}
+
+.item-name {
+    max-width: 24rem;
+}
+
+@media (max-width: 576px) {
+    .item-name {
+        max-width: 9rem;
+    }
+}
+
+#navToggle:checked ~ .nav-backdrop {
+    opacity: 1;
+    visibility: visible;
 }
 
 .btn-discord {
