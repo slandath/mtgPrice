@@ -39,8 +39,9 @@
     font-weight: 600;
 }
 
-.alert:has(> .btn-close:checked) {
-    display: none;
+.nav-drawer .nav-link[aria-current='page'] {
+    color: var(--bs-primary);
+    font-weight: 600;
 }
 
 .nav-drawer {

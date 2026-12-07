@@ -50,7 +50,7 @@
 {{end}}
 {{if gt .LastPage 1}}
 <nav aria-label="Inventory pages">
-    <ul class="pagination">
+    <ul class="pagination flex-wrap">
         <li class="page-item{{if not .PrevURL}} disabled{{end}}">
             {{if .PrevURL}}<a class="page-link" href="{{.PrevURL}}">Previous</a>{{else}}<span class="page-link" aria-disabled="true">Previous</span>{{end}}
         </li>
