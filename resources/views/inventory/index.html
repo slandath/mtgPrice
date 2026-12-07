@@ -18,15 +18,15 @@
     <table class="table table-hover align-middle">
         <caption>Your sealed product, sorted by name</caption>
         <thead>
-            <tr><th scope="col">Name</th><th scope="col" class="text-end">Quantity</th><th scope="col" class="text-end">Price</th><th scope="col" class="text-end">Cost</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+            <tr><th scope="col">Name</th><th scope="col">QTY</th><th scope="col">Price</th><th scope="col">Cost</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
         </thead>
         <tbody>
             {{range .Items}}
             <tr>
                 <td><span class="item-name d-inline-block text-truncate align-middle" title="{{.Name}}">{{.Name}}</span></td>
-                <td class="text-end">{{.Quantity}}</td>
-                <td class="text-end">{{money .CurrentPrice}}</td>
-                <td class="text-end">{{money .Cost}}</td>
+                <td>{{.Quantity}}</td>
+                <td>{{money .CurrentPrice}}</td>
+                <td>{{money .Cost}}</td>
                 <td class="text-end text-nowrap">
                     <a class="btn btn-sm btn-outline-primary" href="/inventory/{{.ID}}/edit" aria-label="Edit {{.Name}}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
                     <form class="d-inline" method="POST" action="/inventory/{{.ID}}/fetch-price">

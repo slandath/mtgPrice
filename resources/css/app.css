@@ -44,25 +44,8 @@
     font-weight: 600;
 }
 
-.nav-drawer {
-    visibility: hidden;
-}
-
-#navToggle:checked ~ .nav-drawer {
-    visibility: visible;
-    transform: none;
-}
-
-.nav-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 1040;
-    background: rgba(0, 0, 0, 0.5);
-    opacity: 0;
-    visibility: hidden;
-    transition:
-        opacity 0.3s ease-in-out,
-        visibility 0.3s;
+.navbar-toggler {
+    cursor: pointer;
 }
 
 .item-name {
