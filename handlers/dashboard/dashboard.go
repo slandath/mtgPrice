@@ -1,33 +1,71 @@
 package dashboard
 
 import (
+	"html/template"
+	"image/color"
+
 	"go.laravel.com/model"
-	"go.laravel.com/numeric"
 	"go.laravel.com/web"
 
 	"app/models"
 )
 
-type Page struct {
-	Name       string
-	ItemCount  int
-	TotalCost  numeric.Decimal
-	TotalValue numeric.Decimal
+type DashboardPage struct {
+	Name         string
+	Summary      Summary
+	Holdings     []Holding
+	TopChart     template.HTML
+	GainersChart template.HTML
+	LosersChart  template.HTML
+	HasCharts    bool
 }
 
 func Show(r *web.Request) *web.Response {
 	user := models.CurrentUser(r)
 
-	items, err := model.Query[models.Inventory]().WhereEq("user_id", user.ID).Get(r)
+	items, err := model.Query[models.Inventory]().WhereEq("user_id", user.ID).OrderBy("name").Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	page := Page{Name: user.Name, ItemCount: len(items)}
-	for _, item := range items {
-		page.TotalCost = page.TotalCost.Add(item.Cost)
-		page.TotalValue = page.TotalValue.Add(item.CurrentPrice)
+	summary, holdings := summarize(items)
+	top := topHoldings(holdings, 5)
+	topGainers := gainers(holdings, 3)
+	topLosers := losers(holdings, 3)
+
+	page := DashboardPage{Name: user.Name, Summary: summary, Holdings: holdings}
+	if len(holdings) > 0 {
+		page.HasCharts = true
+		if chart, err := topChart(top); err != nil {
+			return web.Fail(err)
+		} else {
+			page.TopChart = template.HTML(chart)
+		}
+		if chart, err := moversChart("Biggest gainers", topGainers, leaf); err != nil {
+			return web.Fail(err)
+		} else {
+			page.GainersChart = template.HTML(chart)
+		}
+		if chart, err := moversChart("Biggest losers", topLosers, brick); err != nil {
+			return web.Fail(err)
+		} else {
+			page.LosersChart = template.HTML(chart)
+		}
 	}
 
 	return web.View("dashboard.index", page)
+}
+
+func topChart(top []Holding) (string, error) {
+	names, values := chartLabels(top, func(holding Holding) float64 {
+		return holding.Value.Float64()
+	})
+	return barChart("Top positions by market value", names, values, emerald)
+}
+
+func moversChart(title string, movers []Holding, fill color.Color) (string, error) {
+	names, values := chartLabels(movers, func(holding Holding) float64 {
+		return holding.Gain.Float64()
+	})
+	return barChart(title, names, values, fill)
 }

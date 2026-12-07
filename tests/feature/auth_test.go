@@ -167,9 +167,12 @@ func TestDashboardShowsTotals(t *testing.T) {
 
 	client.ActingAs(user).Get("/dashboard").AssertOK().
 		AssertSee("Dashboard").
-		AssertViewHas("ItemCount", 1).
-		AssertSee("Total cost").
-		AssertSee("Total value")
+		AssertViewHas("Summary.ItemCount", 1).
+		AssertSee("$0.00").
+		AssertSee("$19.99").
+		AssertSee("$-19.99").
+		AssertSee("-100.00%").
+		AssertSee("<svg")
 }
 
 func TestDiscordUserMapping(t *testing.T) {
