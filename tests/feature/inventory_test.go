@@ -96,6 +96,29 @@ func TestUsersSeeOnlyTheirOwnInventory(t *testing.T) {
 		AssertSee("bi-pencil")
 }
 
+func TestMoneyFormatsWithThousandsSeparators(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	client.Create(factories.Inventory, func(item *models.Inventory) {
+		item.UserID = user.ID
+		item.Name = "Expensive Box"
+		item.Cost = numeric.New(2395700, 2)
+		item.CurrentPrice = numeric.New(2795700, 2)
+	})
+
+	client.ActingAs(user).Get("/inventory").AssertOK().
+		AssertSee("$23,957.00").
+		AssertSee("$27,957.00")
+}
+
+func TestNavListsDashboardBeforeInventory(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+
+	client.ActingAs(user).Get("/inventory").AssertOK().
+		AssertSeeInOrder(`href="/dashboard"`, `href="/inventory"`)
+}
+
 func TestInventoryPaginates(t *testing.T) {
 	client := tests.New(t)
 	user := createUser(t, client, nil)
@@ -289,6 +312,52 @@ func TestAdminCanRefreshAll(t *testing.T) {
 	if got := findItem(t, client, item.ID); !got.CurrentPrice.Equal(numeric.New(1250, 2)) {
 		t.Fatalf("expected price 12.50, got %s", got.CurrentPrice.String())
 	}
+}
+
+func TestAdminSeesRefreshReportAfterRefreshAll(t *testing.T) {
+	client := tests.New(t)
+	admin := createUser(t, client, func(user *models.User) { user.Role = "admin" })
+	fakePrices(client, 12.5)
+	client.Create(factories.Inventory, func(item *models.Inventory) {
+		item.UserID = admin.ID
+		item.Name = "Good Box"
+	})
+	client.Create(factories.Inventory, func(item *models.Inventory) {
+		item.UserID = admin.ID
+		item.Name = "Bad Box"
+		item.URL = "https://example.com/not-a-product"
+	})
+
+	client.ActingAs(admin).Post("/inventory/refresh-all", nil).
+		AssertRedirect("/inventory").
+		AssertSessionHas("status", "Price refresh finished: updated 1 of 2, failed 1: Bad Box")
+
+	client.ActingAs(admin).Get("/inventory").AssertOK().
+		AssertSee("Last price refresh: updated 1 of 2, failed 1: Bad Box")
+}
+
+func TestRefreshReportHiddenFromNonAdmins(t *testing.T) {
+	client := tests.New(t)
+	feature.Fake(client.Context(), features.RefreshAllOpen, true)
+	user := createUser(t, client, nil)
+	fakePrices(client, 12.5)
+	client.Create(factories.Inventory, func(item *models.Inventory) {
+		item.UserID = user.ID
+		item.Name = "Good Box"
+	})
+	client.Create(factories.Inventory, func(item *models.Inventory) {
+		item.UserID = user.ID
+		item.Name = "Bad Box"
+		item.URL = "https://example.com/not-a-product"
+	})
+
+	client.ActingAs(user).Post("/inventory/refresh-all", nil).
+		AssertRedirect("/inventory").
+		AssertSessionHas("status", "Price refresh queued.")
+
+	client.ActingAs(user).Get("/inventory").AssertOK().
+		AssertDontSee("Last price refresh").
+		AssertDontSee("failed 1")
 }
 
 func TestRefreshAllOpensViaFeatureFlag(t *testing.T) {

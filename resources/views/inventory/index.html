@@ -13,6 +13,9 @@
     </form>
     {{end}}
 </div>
+{{if .RefreshNotice}}
+<div class="alert alert-warning" role="status">{{.RefreshNotice}}</div>
+{{end}}
 {{if .Items}}
 <div class="table-responsive">
     <table class="table table-hover align-middle">

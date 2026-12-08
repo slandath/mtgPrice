@@ -1,9 +1,13 @@
 package inventory
 
 import (
+	"fmt"
 	"net/http"
 	"strconv"
+	"strings"
 
+	"go.laravel.com/cache"
+	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/feature"
 	"go.laravel.com/model"
@@ -56,15 +60,16 @@ type PageLink struct {
 }
 
 type IndexPage struct {
-	Items       []models.Inventory
-	RefreshOpen bool
-	IsAdmin     bool
-	Page        int
-	LastPage    int
-	Total       int
-	PrevURL     string
-	NextURL     string
-	Pages       []PageLink
+	Items         []models.Inventory
+	RefreshOpen   bool
+	IsAdmin       bool
+	RefreshNotice string
+	Page          int
+	LastPage      int
+	Total         int
+	PrevURL       string
+	NextURL       string
+	Pages         []PageLink
 }
 
 const inventoryPageSize = 20
@@ -99,7 +104,7 @@ func Index(r *web.Request) *web.Response {
 		})
 	}
 
-	return web.View("inventory.index", IndexPage{
+	page := IndexPage{
 		Items:       paginator.Items(),
 		RefreshOpen: open,
 		IsAdmin:     user.IsAdmin(),
@@ -109,7 +114,28 @@ func Index(r *web.Request) *web.Response {
 		PrevURL:     paginator.PreviousPageURL(),
 		NextURL:     paginator.NextPageURL(),
 		Pages:       pages,
-	})
+	}
+	if user.IsAdmin() {
+		if report, ok, err := cache.Get[services.RefreshReport](r, services.RefreshReportKey); err == nil && ok {
+			page.RefreshNotice = "Last price refresh: " + describeRefresh(report)
+		}
+	}
+
+	return web.View("inventory.index", page)
+}
+
+func describeRefresh(report services.RefreshReport) string {
+	line := fmt.Sprintf("updated %d of %d, failed %d", report.Updated, report.Total, report.Failed)
+	if len(report.FailedNames) == 0 {
+		return line
+	}
+	shown := report.FailedNames
+	extra := ""
+	if len(shown) > 5 {
+		extra = fmt.Sprintf(", and %d more", len(shown)-5)
+		shown = shown[:5]
+	}
+	return line + ": " + strings.Join(shown, ", ") + extra
 }
 
 func Create(r *web.Request) *web.Response {
@@ -219,8 +245,15 @@ func RefreshAll(r *web.Request) *web.Response {
 		return web.Abort(http.StatusForbidden)
 	}
 
+	started := date.Now(r)
 	if _, err := queue.Dispatch(r, jobs.RefreshPrices{}); err != nil {
 		return web.Fail(err)
+	}
+
+	if user.IsAdmin() {
+		if report, ok, err := cache.Get[services.RefreshReport](r, services.RefreshReportKey); err == nil && ok && !report.FinishedAt.Before(started) {
+			return web.Redirect("/inventory").With("status", "Price refresh finished: "+describeRefresh(report))
+		}
 	}
 
 	return web.Redirect("/inventory").With("status", "Price refresh queued.")

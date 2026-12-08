@@ -7,8 +7,8 @@ a database lock, so concurrent runs are safe), then the service command.
 | Service | Start command | Purpose |
 | --- | --- | --- |
 | web | `./entrypoint.sh` | Serves the app. Health check path `/up`. |
-| worker | `./entrypoint.sh queue:work` | Runs queued jobs, including the hourly price refresh. |
-| scheduler | `./app schedule:run`, on a cron of `0 * * * *` | Dispatches `RefreshPrices` hourly. Create as a cron service, not a persistent one. |
+| worker | `./entrypoint.sh queue:work` | Runs queued jobs, including the weekly price refresh. |
+| scheduler | `./app schedule:run`, on a cron of `0 * * * *` | Ticks hourly; `RefreshPrices` itself runs weekly (`commands/schedule.go`). Create as a cron service, not a persistent one. |
 
 Deploy order matters once: bring up Postgres and the web service first so the
 first migration creates the tables; the worker and scheduler join after.
@@ -37,6 +37,6 @@ while `/up` answers regardless, so keep the health check on `/up`.
 ## Notes
 
 - `QUEUE_CONNECTION` defaults to `database`; no extra broker is needed.
-- The price refresh runs hourly (`commands/schedule.go`). One-off and rehearsal
+- The price refresh runs weekly (`commands/schedule.go`). One-off and rehearsal
   runs: `import:betterauth --dry-run` for imports, and the refresh-all button in
   the app for prices.

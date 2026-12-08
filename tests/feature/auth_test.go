@@ -239,6 +239,22 @@ func TestSecondProviderLinksByEmail(t *testing.T) {
 	client.AssertDatabaseHas("users", db.Values{"email": "taylor@laravel.com", "provider": "github"})
 }
 
+func TestDashboardOmitsHoldingsTable(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	createItem(t, client, user)
+	bare := createUser(t, client, nil)
+
+	client.ActingAs(user).Get("/dashboard").AssertOK().
+		AssertSee("Market value").
+		AssertSee("<svg").
+		AssertDontSee("quantity-weighted").
+		AssertDontSee("Add your first item")
+
+	client.ActingAs(bare).Get("/dashboard").AssertOK().
+		AssertSee("Add your first item")
+}
+
 func TestDashboardLinksFromLogin(t *testing.T) {
 	client := tests.New(t)
 	user := createUser(t, client, nil)
