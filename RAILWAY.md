@@ -7,8 +7,8 @@ a database lock, so concurrent runs are safe), then the service command.
 | Service | Start command | Purpose |
 | --- | --- | --- |
 | web | `./entrypoint.sh` | Serves the app. Health check path `/up`. |
-| worker | `./entrypoint.sh queue:work` | Runs queued jobs, including the hourly price refresh. |
-| scheduler | `./app schedule:run`, on a cron of `0 * * * *` | Dispatches `RefreshPrices` hourly. Create as a cron service, not a persistent one. |
+| worker | `./entrypoint.sh queue:work` | Runs queued jobs, including the weekly price refresh. |
+| scheduler | `./app schedule:run`, on a cron of `0 * * * *` | Ticks hourly; `RefreshPrices` itself runs weekly (`commands/schedule.go`). Create as a cron service, not a persistent one. |
 
 Deploy order matters once: bring up Postgres and the web service first so the
 first migration creates the tables; the worker and scheduler join after.
@@ -25,6 +25,7 @@ Set on all three services:
 | `APP_URL` | The web service's public URL, e.g. `https://xxx.up.railway.app` |
 | `DATABASE_URL` | Provided by the Postgres plugin |
 | `PORT` | Provided by Railway; the entrypoint maps it to `SERVER_PORT` |
+| `CACHE_STORE` | Shared cache backend; the entrypoint defaults it to `database` so the worker and web service see the same refresh reports (framework default is process-local `memory`) |
 
 Plus the app's own settings: `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`,
 `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, and `ADMIN_EMAILS` (comma-separated,
@@ -37,6 +38,6 @@ while `/up` answers regardless, so keep the health check on `/up`.
 ## Notes
 
 - `QUEUE_CONNECTION` defaults to `database`; no extra broker is needed.
-- The price refresh runs hourly (`commands/schedule.go`). One-off and rehearsal
+- The price refresh runs weekly (`commands/schedule.go`). One-off and rehearsal
   runs: `import:betterauth --dry-run` for imports, and the refresh-all button in
   the app for prices.

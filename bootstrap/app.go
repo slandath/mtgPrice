@@ -3,6 +3,7 @@ package bootstrap
 import (
 	"context"
 	"html/template"
+	"strings"
 
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
@@ -45,9 +46,7 @@ func Options() laravel.Options {
 		Views: resources.Views,
 		ViewFuncs: func(ctx context.Context) template.FuncMap {
 			return template.FuncMap{
-				"money": func(price numeric.Decimal) string {
-					return "$" + price.String()
-				},
+				"money": formatMoney,
 			}
 		},
 
@@ -77,4 +76,34 @@ func Options() laravel.Options {
 			return nil
 		},
 	}
+}
+
+func formatMoney(price numeric.Decimal) string {
+	rounded := price.Round(2).String()
+	intPart := rounded
+	fracPart := ""
+	if i := strings.IndexByte(rounded, '.'); i >= 0 {
+		intPart, fracPart = rounded[:i], rounded[i:]
+	}
+	return "$" + groupDigits(intPart) + fracPart
+}
+
+func groupDigits(digits string) string {
+	negative := strings.HasPrefix(digits, "-")
+	digits = strings.TrimPrefix(digits, "-")
+
+	var out strings.Builder
+	if negative {
+		out.WriteByte('-')
+	}
+	leading := len(digits) % 3
+	if leading == 0 {
+		leading = 3
+	}
+	out.WriteString(digits[:leading])
+	for i := leading; i < len(digits); i += 3 {
+		out.WriteByte(',')
+		out.WriteString(digits[i : i+3])
+	}
+	return out.String()
 }

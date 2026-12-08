@@ -34,6 +34,19 @@ This is a full-stack Laravel for Go application with an Inertia + React + TypeSc
 - Write expressive, direct, idiomatic Go. Favor clear domain names, short cohesive functions, and shallow structure over layers of indirection (no speculative repositories or abstract wrappers). Use comments sparingly—only for a non-obvious *why*, never to narrate what the code does.
 - Keep tests straightforward and focused on app behavior. Write HTTP feature tests (`client.Get`, `client.Post`, etc.) with subsystem fakes (`queuetest.New`, `mailtest.New`, etc.), and test jobs, listeners, and scheduled logic directly in their own test files. Verify changes with real tests rather than throwaway scripts, and do not test framework behavior itself.
 
+## Agent Routing
+
+- Coordinator plans, workers execute: fan bulk/subagent work to Ember (`muse-ember-1.0`, low effort), keep coordination on Spark High.
+- Escalate only on complexity: multi-file, ambiguous spec, or failing tests go to Spark High, then Wonder for architecture/hard debug.
+- Never use Wonder for renames, single-file edits, or triage.
+
+## Specs
+
+- Specs live in `specs/<feature>.md` and are source of truth for scope and acceptance.
+- Implement exactly what the active spec says; on conflict, spec wins over chat and prior code.
+- If the user explicitly amends a named spec, implement the amended spec.
+- Where specs conflict, the later spec supersedes the earlier on the overlapping point.
+
 ## Skills
 
 Load the relevant skill under `.agents/skills/` when working on these areas:

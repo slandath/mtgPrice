@@ -20,6 +20,21 @@
     --bs-btn-active-border-color: #064e3b;
 }
 
+.pagination {
+    --bs-pagination-color: var(--bs-primary);
+    --bs-pagination-hover-color: var(--bs-primary);
+    --bs-pagination-hover-bg: color-mix(in srgb, var(--bs-primary) 8%, transparent);
+    --bs-pagination-hover-border-color: color-mix(in srgb, var(--bs-primary) 20%, transparent);
+    --bs-pagination-focus-color: var(--bs-primary);
+    --bs-pagination-focus-bg: color-mix(in srgb, var(--bs-primary) 8%, transparent);
+    --bs-pagination-focus-box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--bs-primary) 25%, transparent);
+    --bs-pagination-active-bg: var(--bs-primary);
+    --bs-pagination-active-border-color: var(--bs-primary);
+    --bs-pagination-disabled-color: color-mix(in srgb, var(--bs-primary) 45%, white);
+    --bs-pagination-disabled-bg: color-mix(in srgb, var(--bs-primary) 6%, white);
+    --bs-pagination-disabled-border-color: color-mix(in srgb, var(--bs-primary) 15%, white);
+}
+
 .navbar-mtg {
     background-color: #065f46;
 }

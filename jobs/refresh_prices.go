@@ -4,6 +4,8 @@ import (
 	"context"
 	"time"
 
+	"go.laravel.com/cache"
+	"go.laravel.com/date"
 	"go.laravel.com/queue"
 
 	"app/services"
@@ -12,8 +14,18 @@ import (
 type RefreshPrices struct{}
 
 func (RefreshPrices) Handle(ctx context.Context) error {
-	_, err := services.From(ctx).RefreshAllPrices(ctx)
-	return err
+	summary, err := services.From(ctx).RefreshAllPrices(ctx)
+	if err != nil {
+		return err
+	}
+
+	return cache.Put(ctx, services.RefreshReportKey, services.RefreshReport{
+		Updated:     summary.Updated,
+		Failed:      summary.Failed,
+		Total:       summary.Total,
+		FailedNames: summary.FailedNames,
+		FinishedAt:  date.Now(ctx),
+	}, services.RefreshReportTTL)
 }
 
 func (RefreshPrices) JobOptions() queue.Options {

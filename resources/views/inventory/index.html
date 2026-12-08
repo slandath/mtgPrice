@@ -13,6 +13,21 @@
     </form>
     {{end}}
 </div>
+{{if .RefreshFinished}}
+<div class="alert alert-success" role="status">{{.RefreshFinished}}</div>
+{{end}}
+{{if .RefreshRunning}}
+<div class="alert alert-info" role="status">Price refresh running — results will appear here when it finishes.</div>
+{{end}}
+{{if .RefreshNotice}}
+<div class="alert alert-warning" role="status">{{.RefreshNotice}}
+{{if .RefreshFailed}}
+<details><summary>Failed items ({{len .RefreshFailed}})</summary>
+<ul class="mb-0">{{range .RefreshFailed}}<li>{{.}}</li>{{end}}</ul>
+</details>
+{{end}}
+</div>
+{{end}}
 {{if .Items}}
 <div class="table-responsive">
     <table class="table table-hover align-middle">

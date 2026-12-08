@@ -4,7 +4,9 @@ import (
 	"fmt"
 	"net/url"
 	"testing"
+	"time"
 
+	"go.laravel.com/cache"
 	"go.laravel.com/feature"
 	"go.laravel.com/httpclienttest"
 	"go.laravel.com/laraveltest"
@@ -14,6 +16,7 @@ import (
 	"app/database/factories"
 	"app/features"
 	"app/models"
+	"app/services"
 	"app/tests"
 )
 
@@ -94,6 +97,29 @@ func TestUsersSeeOnlyTheirOwnInventory(t *testing.T) {
 		AssertSee("aria-current=\"page\"").
 		AssertSee("$19.99").
 		AssertSee("bi-pencil")
+}
+
+func TestMoneyFormatsWithThousandsSeparators(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	client.Create(factories.Inventory, func(item *models.Inventory) {
+		item.UserID = user.ID
+		item.Name = "Expensive Box"
+		item.Cost = numeric.New(2395700, 2)
+		item.CurrentPrice = numeric.New(2795700, 2)
+	})
+
+	client.ActingAs(user).Get("/inventory").AssertOK().
+		AssertSee("$23,957.00").
+		AssertSee("$27,957.00")
+}
+
+func TestNavListsDashboardBeforeInventory(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+
+	client.ActingAs(user).Get("/inventory").AssertOK().
+		AssertSeeInOrder(`href="/dashboard"`, `href="/inventory"`)
 }
 
 func TestInventoryPaginates(t *testing.T) {
@@ -289,6 +315,109 @@ func TestAdminCanRefreshAll(t *testing.T) {
 	if got := findItem(t, client, item.ID); !got.CurrentPrice.Equal(numeric.New(1250, 2)) {
 		t.Fatalf("expected price 12.50, got %s", got.CurrentPrice.String())
 	}
+}
+
+func TestAdminSeesRefreshReportAfterRefreshAll(t *testing.T) {
+	client := tests.New(t)
+	admin := createUser(t, client, func(user *models.User) { user.Role = "admin" })
+	fakePrices(client, 12.5)
+	client.Create(factories.Inventory, func(item *models.Inventory) {
+		item.UserID = admin.ID
+		item.Name = "Good Box"
+	})
+	client.Create(factories.Inventory, func(item *models.Inventory) {
+		item.UserID = admin.ID
+		item.Name = "Bad Box"
+		item.URL = "https://example.com/not-a-product"
+	})
+
+	client.ActingAs(admin).Post("/inventory/refresh-all", nil).
+		AssertRedirect("/inventory").
+		AssertSessionHas("status", "Price refresh finished: updated 1 of 2, failed 1: Bad Box")
+
+	client.ActingAs(admin).Get("/inventory").AssertOK().
+		AssertSee("Last price refresh: updated 1 of 2, failed 1: Bad Box").
+		AssertSee("Failed items (1)")
+}
+
+func TestRefreshFailureNamesAreFullyListed(t *testing.T) {
+	client := tests.New(t)
+	admin := createUser(t, client, func(user *models.User) { user.Role = "admin" })
+	fakePrices(client, 12.5)
+	client.Create(factories.Inventory, func(item *models.Inventory) {
+		item.UserID = admin.ID
+		item.Name = "Good Box"
+	})
+	for _, name := range []string{"Bad 01", "Bad 02", "Bad 03", "Bad 04", "Bad 05", "Bad 06"} {
+		name := name
+		client.Create(factories.Inventory, func(item *models.Inventory) {
+			item.UserID = admin.ID
+			item.Name = name
+			item.URL = "https://example.com/not-a-product"
+		})
+	}
+
+	client.ActingAs(admin).Post("/inventory/refresh-all", nil).
+		AssertRedirect("/inventory").
+		AssertSessionHas("status", "Price refresh finished: updated 1 of 7, failed 6: Bad 01, Bad 02, Bad 03, Bad 04, Bad 05, Bad 06")
+
+	client.ActingAs(admin).Get("/inventory").AssertOK().
+		AssertSee("updated 1 of 7, failed 6: Bad 01, Bad 02, Bad 03, Bad 04, Bad 05, and 1 more").
+		AssertSee("Failed items (6)")
+}
+
+func TestFinishedRefreshDeliveredOnLaterRequest(t *testing.T) {
+	client := tests.New(t)
+	admin := createUser(t, client, func(user *models.User) { user.Role = "admin" })
+	now := time.Now()
+	if err := cache.Put(client.Context(), services.RefreshPendingKey, services.RefreshPending{StartedAt: now.Add(-time.Hour)}, services.RefreshPendingTTL); err != nil {
+		t.Fatalf("storing pending refresh: %v", err)
+	}
+	if err := cache.Put(client.Context(), services.RefreshReportKey, services.RefreshReport{Updated: 3, Failed: 1, Total: 4, FailedNames: []string{"Late Box"}, FinishedAt: now}, services.RefreshReportTTL); err != nil {
+		t.Fatalf("storing refresh report: %v", err)
+	}
+
+	client.ActingAs(admin).Get("/inventory").AssertOK().
+		AssertSee("Price refresh finished: updated 3 of 4, failed 1: Late Box")
+
+	client.ActingAs(admin).Get("/inventory").AssertOK().
+		AssertDontSee("Price refresh finished:").
+		AssertSee("Last price refresh: updated 3 of 4, failed 1: Late Box")
+}
+
+func TestPendingRefreshShowsRunningNotice(t *testing.T) {
+	client := tests.New(t)
+	admin := createUser(t, client, func(user *models.User) { user.Role = "admin" })
+	if err := cache.Put(client.Context(), services.RefreshPendingKey, services.RefreshPending{StartedAt: time.Now()}, services.RefreshPendingTTL); err != nil {
+		t.Fatalf("storing pending refresh: %v", err)
+	}
+
+	client.ActingAs(admin).Get("/inventory").AssertOK().
+		AssertSee("Price refresh running")
+}
+
+func TestRefreshReportHiddenFromNonAdmins(t *testing.T) {
+	client := tests.New(t)
+	feature.Fake(client.Context(), features.RefreshAllOpen, true)
+	user := createUser(t, client, nil)
+	fakePrices(client, 12.5)
+	client.Create(factories.Inventory, func(item *models.Inventory) {
+		item.UserID = user.ID
+		item.Name = "Good Box"
+	})
+	client.Create(factories.Inventory, func(item *models.Inventory) {
+		item.UserID = user.ID
+		item.Name = "Bad Box"
+		item.URL = "https://example.com/not-a-product"
+	})
+
+	client.ActingAs(user).Post("/inventory/refresh-all", nil).
+		AssertRedirect("/inventory").
+		AssertSessionHas("status", "Price refresh queued.")
+
+	client.ActingAs(user).Get("/inventory").AssertOK().
+		AssertDontSee("Last price refresh").
+		AssertDontSee("failed 1")
 }
 
 func TestRefreshAllOpensViaFeatureFlag(t *testing.T) {

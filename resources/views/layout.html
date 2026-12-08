@@ -23,8 +23,8 @@
                         <nav aria-label="Site">
                             <ul class="navbar-nav">
                                 {{with user}}
-                                <li class="nav-item"><a class="nav-link text-dark" href="/inventory"{{if eq (shared "nav") "inventory"}} aria-current="page"{{end}}>Inventory</a></li>
                                 <li class="nav-item"><a class="nav-link text-dark" href="/dashboard"{{if eq (shared "nav") "dashboard"}} aria-current="page"{{end}}>Dashboard</a></li>
+                                <li class="nav-item"><a class="nav-link text-dark" href="/inventory"{{if eq (shared "nav") "inventory"}} aria-current="page"{{end}}>Inventory</a></li>
                                 {{else}}
                                 <li class="nav-item"><a class="nav-link text-dark" href="/login"{{if eq (shared "nav") "login"}} aria-current="page"{{end}}>Log in</a></li>
                                 {{end}}

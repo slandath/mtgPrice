@@ -3,6 +3,7 @@ package services
 import (
 	"context"
 	"regexp"
+	"slices"
 	"strconv"
 	"time"
 
@@ -16,10 +17,31 @@ import (
 var productID = regexp.MustCompile(`/product/(\d+)`)
 
 type RefreshSummary struct {
-	Updated int
-	Failed  int
-	Total   int
+	Updated     int
+	Failed      int
+	Total       int
+	FailedNames []string
 }
+
+type RefreshReport struct {
+	Updated     int       `json:"updated"`
+	Failed      int       `json:"failed"`
+	Total       int       `json:"total"`
+	FailedNames []string  `json:"failed_names"`
+	FinishedAt  time.Time `json:"finished_at"`
+}
+
+const RefreshReportKey = "price_refresh:last"
+
+const RefreshReportTTL = 30 * 24 * time.Hour
+
+type RefreshPending struct {
+	StartedAt time.Time `json:"started_at"`
+}
+
+const RefreshPendingKey = "price_refresh:pending"
+
+const RefreshPendingTTL = time.Hour
 
 type pricePoint struct {
 	PrintingType string `json:"printingType"`
@@ -87,6 +109,7 @@ func (s *Services) RefreshAllPrices(ctx context.Context) (RefreshSummary, error)
 		price, ok, err := s.FetchMarketPrice(ctx, items[i].URL)
 		if err != nil || !ok {
 			summary.Failed++
+			summary.FailedNames = append(summary.FailedNames, items[i].Name)
 			continue
 		}
 		items[i].CurrentPrice = price
@@ -96,6 +119,7 @@ func (s *Services) RefreshAllPrices(ctx context.Context) (RefreshSummary, error)
 		}
 		summary.Updated++
 	}
+	slices.Sort(summary.FailedNames)
 
 	return summary, nil
 }
