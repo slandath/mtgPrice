@@ -3,6 +3,7 @@ package services
 import (
 	"context"
 	"regexp"
+	"slices"
 	"strconv"
 	"time"
 
@@ -33,6 +34,14 @@ type RefreshReport struct {
 const RefreshReportKey = "price_refresh:last"
 
 const RefreshReportTTL = 30 * 24 * time.Hour
+
+type RefreshPending struct {
+	StartedAt time.Time `json:"started_at"`
+}
+
+const RefreshPendingKey = "price_refresh:pending"
+
+const RefreshPendingTTL = time.Hour
 
 type pricePoint struct {
 	PrintingType string `json:"printingType"`
@@ -110,6 +119,7 @@ func (s *Services) RefreshAllPrices(ctx context.Context) (RefreshSummary, error)
 		}
 		summary.Updated++
 	}
+	slices.Sort(summary.FailedNames)
 
 	return summary, nil
 }

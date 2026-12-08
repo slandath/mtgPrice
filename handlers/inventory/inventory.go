@@ -60,16 +60,19 @@ type PageLink struct {
 }
 
 type IndexPage struct {
-	Items         []models.Inventory
-	RefreshOpen   bool
-	IsAdmin       bool
-	RefreshNotice string
-	Page          int
-	LastPage      int
-	Total         int
-	PrevURL       string
-	NextURL       string
-	Pages         []PageLink
+	Items           []models.Inventory
+	RefreshOpen     bool
+	IsAdmin         bool
+	RefreshNotice   string
+	RefreshFailed   []string
+	RefreshFinished string
+	RefreshRunning  bool
+	Page            int
+	LastPage        int
+	Total           int
+	PrevURL         string
+	NextURL         string
+	Pages           []PageLink
 }
 
 const inventoryPageSize = 20
@@ -116,8 +119,17 @@ func Index(r *web.Request) *web.Response {
 		Pages:       pages,
 	}
 	if user.IsAdmin() {
+		if pending, ok, err := cache.Get[services.RefreshPending](r, services.RefreshPendingKey); err == nil && ok {
+			if report, ok, err := cache.Get[services.RefreshReport](r, services.RefreshReportKey); err == nil && ok && !report.FinishedAt.Before(pending.StartedAt) {
+				page.RefreshFinished = "Price refresh finished: " + describeRefresh(report)
+				_ = cache.Forget(r, services.RefreshPendingKey)
+			} else {
+				page.RefreshRunning = true
+			}
+		}
 		if report, ok, err := cache.Get[services.RefreshReport](r, services.RefreshReportKey); err == nil && ok {
-			page.RefreshNotice = "Last price refresh: " + describeRefresh(report)
+			page.RefreshNotice = "Last price refresh: " + describeRefreshShort(report)
+			page.RefreshFailed = report.FailedNames
 		}
 	}
 
@@ -125,6 +137,14 @@ func Index(r *web.Request) *web.Response {
 }
 
 func describeRefresh(report services.RefreshReport) string {
+	line := fmt.Sprintf("updated %d of %d, failed %d", report.Updated, report.Total, report.Failed)
+	if len(report.FailedNames) == 0 {
+		return line
+	}
+	return line + ": " + strings.Join(report.FailedNames, ", ")
+}
+
+func describeRefreshShort(report services.RefreshReport) string {
 	line := fmt.Sprintf("updated %d of %d, failed %d", report.Updated, report.Total, report.Failed)
 	if len(report.FailedNames) == 0 {
 		return line
@@ -246,7 +266,11 @@ func RefreshAll(r *web.Request) *web.Response {
 	}
 
 	started := date.Now(r)
+	if err := cache.Put(r, services.RefreshPendingKey, services.RefreshPending{StartedAt: started}, services.RefreshPendingTTL); err != nil {
+		return web.Fail(err)
+	}
 	if _, err := queue.Dispatch(r, jobs.RefreshPrices{}); err != nil {
+		_ = cache.Forget(r, services.RefreshPendingKey)
 		return web.Fail(err)
 	}
 

@@ -25,6 +25,7 @@ Set on all three services:
 | `APP_URL` | The web service's public URL, e.g. `https://xxx.up.railway.app` |
 | `DATABASE_URL` | Provided by the Postgres plugin |
 | `PORT` | Provided by Railway; the entrypoint maps it to `SERVER_PORT` |
+| `CACHE_STORE` | Shared cache backend; the entrypoint defaults it to `database` so the worker and web service see the same refresh reports (framework default is process-local `memory`) |
 
 Plus the app's own settings: `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`,
 `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, and `ADMIN_EMAILS` (comma-separated,
