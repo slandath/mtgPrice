@@ -6,7 +6,7 @@ ignore ./node_modules
 
 require (
 	github.com/jackc/pgx/v5 v5.13.0
-	go.laravel.com v0.1.2
+	go.laravel.com v0.3.0
 	gonum.org/v1/plot v0.17.0
 )
 
