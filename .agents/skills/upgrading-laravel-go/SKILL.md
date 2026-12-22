@@ -17,6 +17,12 @@ go list -m -f '{{.Version}}{{if .Replace}} (replaced by {{.Replace.Path}}){{end}
 
 Note this starting version so you know which release sections of the upgrade guide apply.
 
+If the output shows a local replacement, the `require` version doesn't move when the checkout does. Record the checkout's own version instead, before and after updating it, and use those two versions to pick the guide sections:
+
+```sh
+git -C <replacement path> describe --tags
+```
+
 ## 2. Upgrade `go.laravel.com`
 
 If `go.mod` does **not** have a local `replace go.laravel.com => ...` directive, bump the dependency to the latest release (or the specific version the user asked for, such as `v0.2.0`) and tidy:
@@ -32,7 +38,7 @@ Confirm the new version:
 go list -m -f '{{.Version}}' go.laravel.com
 ```
 
-If `go.mod` uses a local `replace` directive pointing at a local framework checkout, do not overwrite it with `go get` unless the user explicitly asks to switch off the local replacement; proceed directly to reading the replacement's `docs/upgrade.md`.
+If `go.mod` uses a local `replace` directive pointing at a local framework checkout, do not overwrite it with `go get` unless the user explicitly asks to switch off the local replacement; record the checkout's new version with `git -C <replacement path> describe --tags`, then proceed directly to reading the replacement's `docs/upgrade.md`.
 
 ## 3. Read the Installed Upgrade Guide
 

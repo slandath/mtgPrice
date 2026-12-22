@@ -23,7 +23,7 @@ Every UI-affecting change is verified by looking at the rendered pages (change w
 
 1. Placement — SETTLED: separate skill doc (this file) plus a one-line reference in `AGENTS.md` Skills list. `AGENTS.md` stays lean.
 2. Skill name — SETTLED: `ui-verification`.
-3. Dev database — SETTLED: hosted Postgres in a same-project Railway `dev` environment, reached via local `.env`; no local Postgres required.
+3. Dev database — SETTLED: hosted Postgres in a same-project Railway `dev` environment, reached via local `.env`; no local Postgres required. Until that environment is provisioned, boot against the local Postgres that `.env` `DATABASE_URL` points at, seeded the same way, so the sign-off gate below still applies.
 4. Trigger scope — SETTLED: screenshots required for UI-affecting changes only (templates, CSS, routes/nav, view data and formatting). Pure backend work stays on `go test` + build.
 5. Capture set — SETTLED: every page the change touches (at minimum the changed page, plus pages sharing what changed, e.g. layout/drawer edits mean all pages), each at desktop and ~390px phone widths.
 6. Seed data — SETTLED: dedicated repeatable dev seed — one known admin user plus ~25 items with big prices, mixed gains/losses, and one unfetchable URL — so pagination, separators, cards/charts, and the failure banner all render identically every run.
