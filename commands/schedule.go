@@ -27,5 +27,9 @@ func PricesAreStale(ctx context.Context) (bool, error) {
 		return false, err
 	}
 
-	return !ok || date.Now(ctx).Sub(report.FinishedAt) >= RefreshInterval, nil
+	if !ok || report.FetchesAllErrored() {
+		return true, nil
+	}
+
+	return date.Now(ctx).Sub(report.FinishedAt) >= RefreshInterval, nil
 }

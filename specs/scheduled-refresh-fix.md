@@ -12,10 +12,11 @@
 
 ## Decision
 
-Run the refresh when prices are stale, not at a fixed minute. Each scheduler tick queues `RefreshPrices` if the last finished refresh report (`services.RefreshReportKey`) is missing or at least 7 days old. Manual refresh-all runs write the same report, so they reset the clock. Railway config stays as it is.
+Run the refresh when prices are stale, not at a fixed minute. Each scheduler tick queues `RefreshPrices` if the last finished refresh report (`services.RefreshReportKey`) is missing or at least 7 days old. Manual refresh-all runs write the same report, so they reset the clock. A run where every item's fetch errored (TCGplayer unreachable) doesn't reset the clock: prices stay stale and the next tick retries. Items that only lack a Normal price don't count as errors. Railway config stays as it is.
 
 ## Acceptance
 
 - `commands.PricesAreStale` returns true with no report, true with a report 7+ days old, and false with a newer report. Feature tests cover all three.
+- After a refresh where every fetch errored, `PricesAreStale` returns true. After a refresh where items only lack a Normal price, it returns false. Feature tests cover both.
 - `RAILWAY.md` describes the stale-check cadence.
 - `go test ./...` and `go vet ./...` pass.
