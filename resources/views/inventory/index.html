@@ -16,6 +16,9 @@
 {{if .RefreshFinished}}
 <div class="alert alert-success" role="status">{{.RefreshFinished}}</div>
 {{end}}
+{{if .RefreshErrored}}
+<div class="alert alert-danger" role="alert">Price refresh failed. The worker logs have the error.</div>
+{{end}}
 {{if .RefreshRunning}}
 <div class="alert alert-info" role="status">Price refresh running — results will appear here when it finishes.</div>
 {{end}}

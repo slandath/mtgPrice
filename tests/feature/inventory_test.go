@@ -1,6 +1,7 @@
 package feature_test
 
 import (
+	"errors"
 	"fmt"
 	"net/url"
 	"testing"
@@ -13,8 +14,10 @@ import (
 	"go.laravel.com/model"
 	"go.laravel.com/numeric"
 
+	"app/commands"
 	"app/database/factories"
 	"app/features"
+	"app/jobs"
 	"app/models"
 	"app/services"
 	"app/tests"
@@ -369,11 +372,8 @@ func TestRefreshFailureNamesAreFullyListed(t *testing.T) {
 func TestFinishedRefreshDeliveredOnLaterRequest(t *testing.T) {
 	client := tests.New(t)
 	admin := createUser(t, client, func(user *models.User) { user.Role = "admin" })
-	now := time.Now()
-	if err := cache.Put(client.Context(), services.RefreshPendingKey, services.RefreshPending{StartedAt: now.Add(-time.Hour)}, services.RefreshPendingTTL); err != nil {
-		t.Fatalf("storing pending refresh: %v", err)
-	}
-	if err := cache.Put(client.Context(), services.RefreshReportKey, services.RefreshReport{Updated: 3, Failed: 1, Total: 4, FailedNames: []string{"Late Box"}, FinishedAt: now}, services.RefreshReportTTL); err != nil {
+	storePendingRefresh(t, client, "run-b")
+	if err := cache.Put(client.Context(), services.RefreshReportKey, services.RefreshReport{RunID: "run-b", Updated: 3, Failed: 1, Total: 4, FailedNames: []string{"Late Box"}, FinishedAt: time.Now()}, services.RefreshReportTTL); err != nil {
 		t.Fatalf("storing refresh report: %v", err)
 	}
 
@@ -383,6 +383,63 @@ func TestFinishedRefreshDeliveredOnLaterRequest(t *testing.T) {
 	client.ActingAs(admin).Get("/inventory").AssertOK().
 		AssertDontSee("Price refresh finished:").
 		AssertSee("Last price refresh: updated 3 of 4, failed 1: Late Box")
+}
+
+func TestAnotherRunsReportLeavesRefreshRunning(t *testing.T) {
+	client := tests.New(t)
+	admin := createUser(t, client, func(user *models.User) { user.Role = "admin" })
+	storePendingRefresh(t, client, "run-b")
+	if err := cache.Put(client.Context(), services.RefreshReportKey, services.RefreshReport{RunID: "run-a", Updated: 4, Total: 4, FinishedAt: time.Now().Add(time.Minute)}, services.RefreshReportTTL); err != nil {
+		t.Fatalf("storing refresh report: %v", err)
+	}
+
+	for range 2 {
+		client.ActingAs(admin).Get("/inventory").AssertOK().
+			AssertSee("Price refresh running").
+			AssertDontSee("Price refresh finished:")
+	}
+}
+
+func TestFailedRefreshShowsFailureOnce(t *testing.T) {
+	client := tests.New(t)
+	admin := createUser(t, client, func(user *models.User) { user.Role = "admin" })
+	storePendingRefresh(t, client, "run-b")
+
+	if err := (jobs.RefreshPrices{RunID: "run-b"}).Failed(client.Context(), errors.New("inventory query failed")); err != nil {
+		t.Fatalf("recording refresh failure: %v", err)
+	}
+
+	client.ActingAs(admin).Get("/inventory").AssertOK().
+		AssertSee("Price refresh failed.").
+		AssertDontSee("Price refresh running")
+	client.ActingAs(admin).Get("/inventory").AssertOK().
+		AssertDontSee("Price refresh failed.").
+		AssertDontSee("Price refresh running")
+
+	if stale, err := commands.PricesAreStale(client.Context()); err != nil || !stale {
+		t.Fatalf("PricesAreStale() = %v, %v; want true after a failed run", stale, err)
+	}
+}
+
+func TestSaveFailuresAreNamed(t *testing.T) {
+	client := tests.New(t)
+	admin := createUser(t, client, func(user *models.User) { user.Role = "admin" })
+	fakePrices(client, 1e9)
+	client.Create(factories.Inventory, func(item *models.Inventory) {
+		item.UserID = admin.ID
+		item.Name = "Huge Box"
+	})
+
+	client.ActingAs(admin).Post("/inventory/refresh-all", nil).
+		AssertRedirect("/inventory").
+		AssertSessionHas("status", "Price refresh finished: updated 0 of 1, failed 1: Huge Box")
+}
+
+func storePendingRefresh(t *testing.T, client *laraveltest.Client, runID string) {
+	t.Helper()
+	if err := cache.Put(client.Context(), services.RefreshPendingKey, services.RefreshPending{RunID: runID, StartedAt: time.Now()}, services.RefreshPendingTTL); err != nil {
+		t.Fatalf("storing pending refresh: %v", err)
+	}
 }
 
 func TestPendingRefreshShowsRunningNotice(t *testing.T) {

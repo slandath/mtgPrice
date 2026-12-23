@@ -13,6 +13,7 @@ import (
 	"go.laravel.com/model"
 	"go.laravel.com/numeric"
 	"go.laravel.com/queue"
+	"go.laravel.com/str"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -67,6 +68,7 @@ type IndexPage struct {
 	RefreshFailed   []string
 	RefreshFinished string
 	RefreshRunning  bool
+	RefreshErrored  bool
 	Page            int
 	LastPage        int
 	Total           int
@@ -120,8 +122,11 @@ func Index(r *web.Request) *web.Response {
 	}
 	if user.IsAdmin() {
 		if pending, ok, err := cache.Get[services.RefreshPending](r, services.RefreshPendingKey); err == nil && ok {
-			if report, ok, err := cache.Get[services.RefreshReport](r, services.RefreshReportKey); err == nil && ok && !report.FinishedAt.Before(pending.StartedAt) {
+			if report, ok := pendingReport(r, pending.RunID); ok {
 				page.RefreshFinished = "Price refresh finished: " + describeRefresh(report)
+				_ = cache.Forget(r, services.RefreshPendingKey)
+			} else if failure, ok, err := cache.Get[services.RefreshFailure](r, services.RefreshFailureKey); err == nil && ok && failure.RunID == pending.RunID {
+				page.RefreshErrored = true
 				_ = cache.Forget(r, services.RefreshPendingKey)
 			} else {
 				page.RefreshRunning = true
@@ -134,6 +139,15 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	return web.View("inventory.index", page)
+}
+
+func pendingReport(r *web.Request, runID string) (services.RefreshReport, bool) {
+	report, ok, err := cache.Get[services.RefreshReport](r, services.RefreshReportKey)
+	if err != nil || !ok || report.RunID != runID {
+		return services.RefreshReport{}, false
+	}
+
+	return report, true
 }
 
 func describeRefresh(report services.RefreshReport) string {
@@ -265,17 +279,18 @@ func RefreshAll(r *web.Request) *web.Response {
 		return web.Abort(http.StatusForbidden)
 	}
 
-	started := date.Now(r)
-	if err := cache.Put(r, services.RefreshPendingKey, services.RefreshPending{StartedAt: started}, services.RefreshPendingTTL); err != nil {
+	runID := str.ULID()
+	pending := services.RefreshPending{RunID: runID, StartedAt: date.Now(r)}
+	if err := cache.Put(r, services.RefreshPendingKey, pending, services.RefreshPendingTTL); err != nil {
 		return web.Fail(err)
 	}
-	if _, err := queue.Dispatch(r, jobs.RefreshPrices{}); err != nil {
+	if _, err := queue.Dispatch(r, jobs.RefreshPrices{RunID: runID}); err != nil {
 		_ = cache.Forget(r, services.RefreshPendingKey)
 		return web.Fail(err)
 	}
 
 	if user.IsAdmin() {
-		if report, ok, err := cache.Get[services.RefreshReport](r, services.RefreshReportKey); err == nil && ok && !report.FinishedAt.Before(started) {
+		if report, ok := pendingReport(r, runID); ok {
 			return web.Redirect("/inventory").With("status", "Price refresh finished: "+describeRefresh(report))
 		}
 	}

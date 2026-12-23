@@ -25,6 +25,7 @@ type RefreshSummary struct {
 }
 
 type RefreshReport struct {
+	RunID       string    `json:"run_id"`
 	Updated     int       `json:"updated"`
 	Failed      int       `json:"failed"`
 	Errored     int       `json:"errored"`
@@ -44,12 +45,22 @@ const RefreshReportKey = "price_refresh:last"
 const RefreshReportTTL = 30 * 24 * time.Hour
 
 type RefreshPending struct {
+	RunID     string    `json:"run_id"`
 	StartedAt time.Time `json:"started_at"`
 }
 
 const RefreshPendingKey = "price_refresh:pending"
 
 const RefreshPendingTTL = time.Hour
+
+// RefreshFailure is kept apart from the report so a failed run doesn't reset
+// the stale check's clock.
+type RefreshFailure struct {
+	RunID    string    `json:"run_id"`
+	FailedAt time.Time `json:"failed_at"`
+}
+
+const RefreshFailureKey = "price_refresh:failed"
 
 type pricePoint struct {
 	PrintingType string `json:"printingType"`
@@ -126,6 +137,7 @@ func (s *Services) RefreshAllPrices(ctx context.Context) (RefreshSummary, error)
 		items[i].CurrentPrice = price
 		if err := model.Save(ctx, &items[i]); err != nil {
 			summary.Failed++
+			summary.FailedNames = append(summary.FailedNames, items[i].Name)
 			continue
 		}
 		summary.Updated++
