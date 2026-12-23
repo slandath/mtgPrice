@@ -1,3 +1,5 @@
+> House rules, file template, and project layout contract: [ORGANIZATION.md](/Users/tomslanda/Projects/ORGANIZATION.md)
+
 # Laravel for Go Application
 
 This is a full-stack Laravel for Go application with an Inertia + React + TypeScript + Tailwind frontend.
