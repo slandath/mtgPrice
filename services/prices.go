@@ -19,6 +19,7 @@ var productID = regexp.MustCompile(`/product/(\d+)`)
 type RefreshSummary struct {
 	Updated     int
 	Failed      int
+	Errored     int
 	Total       int
 	FailedNames []string
 }
@@ -26,9 +27,16 @@ type RefreshSummary struct {
 type RefreshReport struct {
 	Updated     int       `json:"updated"`
 	Failed      int       `json:"failed"`
+	Errored     int       `json:"errored"`
 	Total       int       `json:"total"`
 	FailedNames []string  `json:"failed_names"`
 	FinishedAt  time.Time `json:"finished_at"`
+}
+
+// FetchesAllErrored reports a run where TCGplayer couldn't be reached for any
+// item, such as an outage, as opposed to items that just have no Normal price.
+func (r RefreshReport) FetchesAllErrored() bool {
+	return r.Total > 0 && r.Errored == r.Total
 }
 
 const RefreshReportKey = "price_refresh:last"
@@ -107,6 +115,9 @@ func (s *Services) RefreshAllPrices(ctx context.Context) (RefreshSummary, error)
 	summary := RefreshSummary{Total: len(items)}
 	for i := range items {
 		price, ok, err := s.FetchMarketPrice(ctx, items[i].URL)
+		if err != nil {
+			summary.Errored++
+		}
 		if err != nil || !ok {
 			summary.Failed++
 			summary.FailedNames = append(summary.FailedNames, items[i].Name)

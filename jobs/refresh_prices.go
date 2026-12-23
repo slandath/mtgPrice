@@ -22,6 +22,7 @@ func (RefreshPrices) Handle(ctx context.Context) error {
 	return cache.Put(ctx, services.RefreshReportKey, services.RefreshReport{
 		Updated:     summary.Updated,
 		Failed:      summary.Failed,
+		Errored:     summary.Errored,
 		Total:       summary.Total,
 		FailedNames: summary.FailedNames,
 		FinishedAt:  date.Now(ctx),
