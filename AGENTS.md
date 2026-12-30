@@ -2,7 +2,7 @@
 
 # Laravel for Go Application
 
-This is a full-stack Laravel for Go application with an Inertia + React + TypeScript + Tailwind frontend.
+This is a full-stack Laravel for Go application. Pages are server-rendered Go templates (`resources/views/`) styled with Bootstrap 5.3.9 and Bootstrap Icons, bundled by Vite Plus. There is no Inertia, React or Tailwind.
 
 ## Project Layout
 
@@ -15,7 +15,8 @@ This is a full-stack Laravel for Go application with an Inertia + React + TypeSc
 - `jobs/` — Queued jobs.
 - `events/` & `listeners/` — Application events and listeners.
 - `database/` — Migrations, seeders, and factories.
-- `resources/js/pages/` — Inertia React page components.
+- `resources/views/` — Server-rendered HTML templates and the shared layout.
+- `resources/css/app.css`, `resources/js/main.js` — Bootstrap and Bootstrap Icons imports, theme variables, and the Bootstrap JS bundle.
 - `tests/feature/` — Feature and direct component tests using `tests.New(t)`.
 
 ## Commands
@@ -26,7 +27,7 @@ This is a full-stack Laravel for Go application with an Inertia + React + TypeSc
 - Format Go: `gofmt -w .`
 - Typecheck frontend: `npm run types:check`
 - Lint/format frontend: `npm run check` / `npm run check:fix`
-- Build frontend assets: `npm run build` (or `npm run build:ssr` for SSR)
+- Build frontend assets: `npm run build`
 
 ## Conventions
 
@@ -36,6 +37,7 @@ This is a full-stack Laravel for Go application with an Inertia + React + TypeSc
 - Keep handlers lean and resource-oriented, using standard CRUD actions (`Index`, `Show`, `Create`, `Store`, `Edit`, `Update`, `Destroy`). When an operation doesn't fit those verbs, create a focused sub-resource handler package rather than adding custom verb functions to an existing resource.
 - Write expressive, direct, idiomatic Go. Favor clear domain names, short cohesive functions, and shallow structure over layers of indirection (no speculative repositories or abstract wrappers). Use comments sparingly—only for a non-obvious *why*, never to narrate what the code does.
 - Keep tests straightforward and focused on app behavior. Write HTTP feature tests (`client.Get`, `client.Post`, etc.) with subsystem fakes (`queuetest.New`, `mailtest.New`, etc.), and test jobs, listeners, and scheduled logic directly in their own test files. Verify changes with real tests rather than throwaway scripts, and do not test framework behavior itself.
+- Build UI from Bootstrap components first. Load the `bootstrap-ui` skill before designing a page or changing templates, CSS or page JavaScript. Bootstrap's own JavaScript (the bundle, its `data-bs-*` attributes, documented initialization) is allowed. Other JavaScript is fine where it's needed, but never where CSS (Bootstrap's classes or plain CSS) or a Bootstrap component would do the job.
 
 ## Agent Routing
 
@@ -63,7 +65,7 @@ Every change follows `specs/agent-pr-workflow.md`, whichever spec is active:
 
 ## Skills
 
-Load the relevant skill under `.agents/skills/` when working on these areas. After any UI-affecting change, load `ui-verification` and block handoff until screenshots at desktop and ~390px phone widths are viewed:
+Load the relevant skill under `.agents/skills/` when working on these areas. Before any UI work, load `bootstrap-ui`. After any UI-affecting change, run its component check, then load `ui-verification` and block handoff until screenshots at desktop and ~390px phone widths are viewed:
 
 - `writing-laravel-go-apps` — Locating version-matched framework docs, application structure, resource handlers, action functions, and Go style.
 - `database-and-models` — Models, queries, relationships, forward-only migrations, schema builder, and factories.
@@ -72,5 +74,6 @@ Load the relevant skill under `.agents/skills/` when working on these areas. Aft
 - `queues-and-workflows` — Queued jobs, durable workflows, events, listeners, and scheduled tasks.
 - `testing-laravel-go-apps` — Writing feature tests, database/factory/seeder setup, faking subsystems, and testing jobs and scheduled code directly.
 - `ui-verification` — Booting the dev server against the Railway dev database and verifying UI changes with screenshots at desktop and phone widths.
-- `inertia-frontend` — Building Inertia v3 + React + TypeScript pages, forms, shared props, and Vite Plus assets.
+- `bootstrap-ui` — Required for UI work: picks the Bootstrap 5.3 component for each interaction, sets the JavaScript rule (CSS or a Bootstrap component first; JavaScript only for what they can't do), and runs the pre-handoff component check.
+- `bootstrap-components`, `bootstrap-forms` — Vendored third-party Bootstrap 5.3 reference: component and form patterns with copyable markup (provenance in `.agents/skills/SOURCE.md`; `bootstrap-ui` wins on conflict).
 - `upgrading-laravel-go` — Upgrading `go.laravel.com` to the latest release and applying applicable changes from the bundled `docs/upgrade.md`.
