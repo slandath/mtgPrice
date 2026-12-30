@@ -198,7 +198,7 @@ Always include for accessibility:
 <!-- Required fields -->
 <input required aria-required="true">
 
-<!-- Invalid fields -->
+<!-- Invalid fields: add aria-invalid and the error id only while invalid (hidden text is still announced) -->
 <input class="is-invalid" aria-invalid="true" aria-describedby="error">
 <div class="invalid-feedback" id="error">Error message</div>
 ```

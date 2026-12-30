@@ -85,7 +85,7 @@ Use `.form-text` for supplemental instructions. Connect help text to inputs with
 </div>
 ```
 
-When an input has both help text and validation feedback, reference both in `aria-describedby`:
+When an input has both help text and validation feedback, reference both in `aria-describedby`, adding the error id only while the input is invalid (a hidden referenced element is still announced):
 
 ```html
 <div class="mb-3">
@@ -591,7 +591,7 @@ Mark invalid fields for assistive technology:
 <form class="row g-3 needs-validation" novalidate>
   <div class="col-md-6">
     <label for="validationCustom01" class="form-label">First name</label>
-    <input type="text" class="form-control" id="validationCustom01" aria-describedby="validationCustom01Error" required>
+    <input type="text" class="form-control" id="validationCustom01" data-error-id="validationCustom01Error" required>
     <div class="valid-feedback">Looks good!</div>
     <div id="validationCustom01Error" class="invalid-feedback">Please provide a first name.</div>
   </div>
@@ -604,14 +604,35 @@ Mark invalid fields for assistive technology:
 // JavaScript for validation
 (function () {
   'use strict'
+  // Reference the error message only while the field is invalid
+  function syncError(field) {
+    var errorId = field.dataset.errorId
+    var invalid = !field.validity.valid
+    var ids = (field.getAttribute('aria-describedby') || '').split(' ').filter(function (id) {
+      return id && id !== errorId
+    })
+    if (invalid) ids.push(errorId)
+    if (ids.length) field.setAttribute('aria-describedby', ids.join(' '))
+    else field.removeAttribute('aria-describedby')
+    if (invalid) field.setAttribute('aria-invalid', 'true')
+    else field.removeAttribute('aria-invalid')
+  }
   var forms = document.querySelectorAll('.needs-validation')
   Array.prototype.slice.call(forms).forEach(function (form) {
+    function syncErrors() {
+      if (form.classList.contains('was-validated')) {
+        form.querySelectorAll('[data-error-id]').forEach(syncError)
+      }
+    }
+    form.addEventListener('input', syncErrors)
+    form.addEventListener('change', syncErrors)
     form.addEventListener('submit', function (event) {
       if (!form.checkValidity()) {
         event.preventDefault()
         event.stopPropagation()
       }
       form.classList.add('was-validated')
+      syncErrors()
     }, false)
   })
 })()

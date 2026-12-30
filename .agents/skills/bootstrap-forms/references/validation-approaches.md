@@ -47,7 +47,7 @@ Uses Bootstrap's `.is-valid`/`.is-invalid` classes with styled feedback messages
 <form class="needs-validation" novalidate>
   <div class="mb-3">
     <label for="email" class="form-label">Email</label>
-    <input type="email" class="form-control" id="email" aria-describedby="emailError" required>
+    <input type="email" class="form-control" id="email" data-error-id="emailError" required>
     <div class="valid-feedback">Looks good!</div>
     <div id="emailError" class="invalid-feedback">Please enter a valid email.</div>
   </div>
@@ -57,13 +57,34 @@ Uses Bootstrap's `.is-valid`/`.is-invalid` classes with styled feedback messages
 <script>
 (function () {
   'use strict';
+  // Reference the error message only while the field is invalid
+  function syncError(field) {
+    var errorId = field.dataset.errorId;
+    var invalid = !field.validity.valid;
+    var ids = (field.getAttribute('aria-describedby') || '').split(' ').filter(function (id) {
+      return id && id !== errorId;
+    });
+    if (invalid) ids.push(errorId);
+    if (ids.length) field.setAttribute('aria-describedby', ids.join(' '));
+    else field.removeAttribute('aria-describedby');
+    if (invalid) field.setAttribute('aria-invalid', 'true');
+    else field.removeAttribute('aria-invalid');
+  }
   document.querySelectorAll('.needs-validation').forEach(function (form) {
+    function syncErrors() {
+      if (form.classList.contains('was-validated')) {
+        form.querySelectorAll('[data-error-id]').forEach(syncError);
+      }
+    }
+    form.addEventListener('input', syncErrors);
+    form.addEventListener('change', syncErrors);
     form.addEventListener('submit', function (event) {
       if (!form.checkValidity()) {
         event.preventDefault();
         event.stopPropagation();
       }
       form.classList.add('was-validated');
+      syncErrors();
     }, false);
   });
 })();
@@ -88,7 +109,7 @@ Uses Bootstrap's `.is-valid`/`.is-invalid` classes with styled feedback messages
 - Requires JavaScript
 - Must handle accessibility manually (`aria-invalid`, `aria-describedby`)
 
-> **Accessibility warning:** Bootstrap's custom validation styles and tooltips (`.valid-tooltip` / `.invalid-tooltip`) are **not accessible** to assistive technologies. Validation tooltips rely on CSS positioning and are not announced by screen readers. Always pair visual feedback with `aria-invalid="true"` and `aria-describedby` pointing to a visible `.valid-feedback` / `.invalid-feedback` element to ensure all users receive error information.
+> **Accessibility warning:** Bootstrap's custom validation styles and tooltips (`.valid-tooltip` / `.invalid-tooltip`) are **not accessible** to assistive technologies. Validation tooltips rely on CSS positioning and are not announced by screen readers. Always pair visual feedback with `aria-invalid="true"` and `aria-describedby` pointing to a visible `.valid-feedback` / `.invalid-feedback` element to ensure all users receive error information. Add the error id only while the control is invalid: a hidden referenced element is still announced.
 
 ## Server-Side Validation
 
@@ -100,13 +121,24 @@ Validates on the server and returns results via AJAX or page reload.
 <form id="serverForm">
   <div class="mb-3">
     <label for="username" class="form-label">Username</label>
-    <input type="text" class="form-control" id="username" name="username" aria-describedby="usernameError" required>
+    <input type="text" class="form-control" id="username" name="username" data-error-id="usernameError" required>
     <div id="usernameError" class="invalid-feedback">Username already taken.</div>
   </div>
   <button type="submit" class="btn btn-primary">Submit</button>
 </form>
 
 <script>
+// Reference the error message only while the field is invalid
+function setError(field, invalid) {
+  const errorId = field.dataset.errorId;
+  const ids = (field.getAttribute('aria-describedby') || '').split(' ').filter(id => id && id !== errorId);
+  if (invalid && errorId) ids.push(errorId);
+  if (ids.length) field.setAttribute('aria-describedby', ids.join(' '));
+  else field.removeAttribute('aria-describedby');
+  if (invalid) field.setAttribute('aria-invalid', 'true');
+  else field.removeAttribute('aria-invalid');
+}
+
 document.getElementById('serverForm').addEventListener('submit', async function(event) {
   event.preventDefault();
   const form = event.target;
@@ -122,7 +154,7 @@ document.getElementById('serverForm').addEventListener('submit', async function(
     // Clear previous validation states
     form.querySelectorAll('.is-invalid, .is-valid').forEach(el => {
       el.classList.remove('is-invalid', 'is-valid');
-      el.removeAttribute('aria-invalid');
+      setError(el, false);
     });
 
     if (result.errors) {
@@ -131,7 +163,7 @@ document.getElementById('serverForm').addEventListener('submit', async function(
         const input = form.querySelector(`[name="${field}"]`);
         const feedback = input.nextElementSibling;
         input.classList.add('is-invalid');
-        input.setAttribute('aria-invalid', 'true');
+        setError(input, true);
         if (feedback) feedback.textContent = message;
       });
     } else {
@@ -214,9 +246,11 @@ document.getElementById('email').addEventListener('input', function(event) {
   if (input.checkValidity()) {
     input.classList.remove('is-invalid');
     input.classList.add('is-valid');
+    input.removeAttribute('aria-invalid');
   } else {
     input.classList.remove('is-valid');
     input.classList.add('is-invalid');
+    input.setAttribute('aria-invalid', 'true');
   }
 });
 ```
@@ -228,10 +262,13 @@ document.querySelectorAll('.form-control').forEach(function(input) {
   input.addEventListener('blur', function() {
     if (!this.value && !this.required) {
       this.classList.remove('is-valid', 'is-invalid');
+      this.removeAttribute('aria-invalid');
       return;
     }
     this.classList.toggle('is-valid', this.checkValidity());
     this.classList.toggle('is-invalid', !this.checkValidity());
+    if (this.checkValidity()) this.removeAttribute('aria-invalid');
+    else this.setAttribute('aria-invalid', 'true');
   });
 });
 ```
@@ -242,6 +279,7 @@ document.querySelectorAll('.form-control').forEach(function(input) {
 document.querySelectorAll('.form-control').forEach(function(input) {
   input.addEventListener('focus', function() {
     this.classList.remove('is-valid', 'is-invalid');
+    this.removeAttribute('aria-invalid');
   });
 });
 ```
@@ -253,7 +291,7 @@ All validation approaches must include:
 | Requirement | Implementation |
 |-------------|----------------|
 | Error announcement | `aria-invalid="true"` on invalid inputs |
-| Error description | `aria-describedby` pointing to feedback |
+| Error description | `aria-describedby` pointing to feedback, only while invalid |
 | Focus management | Move focus to first error on submit |
 | Color independence | Don't rely solely on red/green colors |
 

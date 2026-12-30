@@ -22,14 +22,14 @@
               <div class="row g-3 mb-3">
                 <div class="col-md-6">
                   <div class="form-floating">
-                    <input type="text" class="form-control" id="firstName" aria-describedby="firstNameError" placeholder="John" required>
+                    <input type="text" class="form-control" id="firstName" data-error-id="firstNameError" placeholder="John" required>
                     <label for="firstName">First name</label>
                     <div id="firstNameError" class="invalid-feedback">Please enter your first name.</div>
                   </div>
                 </div>
                 <div class="col-md-6">
                   <div class="form-floating">
-                    <input type="text" class="form-control" id="lastName" aria-describedby="lastNameError" placeholder="Doe" required>
+                    <input type="text" class="form-control" id="lastName" data-error-id="lastNameError" placeholder="Doe" required>
                     <label for="lastName">Last name</label>
                     <div id="lastNameError" class="invalid-feedback">Please enter your last name.</div>
                   </div>
@@ -38,28 +38,28 @@
 
               <!-- Email -->
               <div class="form-floating mb-3">
-                <input type="email" class="form-control" id="email" aria-describedby="emailError" placeholder="name@example.com" required>
+                <input type="email" class="form-control" id="email" data-error-id="emailError" placeholder="name@example.com" required>
                 <label for="email">Email address</label>
                 <div id="emailError" class="invalid-feedback">Please enter a valid email address.</div>
               </div>
 
               <!-- Password -->
               <div class="form-floating mb-3">
-                <input type="password" class="form-control" id="password" aria-describedby="passwordError" placeholder="Password" minlength="8" required>
+                <input type="password" class="form-control" id="password" data-error-id="passwordError" placeholder="Password" minlength="8" required>
                 <label for="password">Password</label>
                 <div id="passwordError" class="invalid-feedback">Password must be at least 8 characters.</div>
               </div>
 
               <!-- Confirm Password -->
               <div class="form-floating mb-3">
-                <input type="password" class="form-control" id="confirmPassword" aria-describedby="confirmPasswordError" placeholder="Confirm Password" required>
+                <input type="password" class="form-control" id="confirmPassword" data-error-id="confirmPasswordError" placeholder="Confirm Password" required>
                 <label for="confirmPassword">Confirm password</label>
                 <div id="confirmPasswordError" class="invalid-feedback">Please confirm your password.</div>
               </div>
 
               <!-- Country Select with Floating Label -->
               <div class="form-floating mb-3">
-                <select class="form-select" id="country" aria-describedby="countryError" required>
+                <select class="form-select" id="country" data-error-id="countryError" required>
                   <option value="" selected disabled>Select your country</option>
                   <option value="us">United States</option>
                   <option value="ca">Canada</option>
@@ -80,7 +80,7 @@
 
               <!-- Terms Agreement -->
               <div class="form-check mb-4">
-                <input class="form-check-input" type="checkbox" id="terms" aria-describedby="termsError" required>
+                <input class="form-check-input" type="checkbox" id="terms" data-error-id="termsError" required>
                 <label class="form-check-label" for="terms">
                   I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
                 </label>
@@ -122,14 +122,14 @@
             <form class="needs-validation" novalidate>
               <!-- Email -->
               <div class="form-floating mb-3">
-                <input type="email" class="form-control" id="loginEmail" aria-describedby="loginEmailError" placeholder="name@example.com" required>
+                <input type="email" class="form-control" id="loginEmail" data-error-id="loginEmailError" placeholder="name@example.com" required>
                 <label for="loginEmail">Email address</label>
                 <div id="loginEmailError" class="invalid-feedback">Please enter your email.</div>
               </div>
 
               <!-- Password -->
               <div class="form-floating mb-3">
-                <input type="password" class="form-control" id="loginPassword" aria-describedby="loginPasswordError" placeholder="Password" required>
+                <input type="password" class="form-control" id="loginPassword" data-error-id="loginPasswordError" placeholder="Password" required>
                 <label for="loginPassword">Password</label>
                 <div id="loginPasswordError" class="invalid-feedback">Please enter your password.</div>
               </div>
@@ -165,14 +165,48 @@
 
       const forms = document.querySelectorAll('.needs-validation')
 
+      const password = document.getElementById('password')
+      const confirmPassword = document.getElementById('confirmPassword')
+      const confirmError = document.getElementById('confirmPasswordError')
+
+      // HTML has no constraint for matching two fields
+      const checkMatch = () => {
+        const mismatch = confirmPassword.value !== '' && confirmPassword.value !== password.value
+        confirmPassword.setCustomValidity(mismatch ? 'Passwords do not match.' : '')
+        confirmError.textContent = mismatch ? 'Passwords do not match.' : 'Please confirm your password.'
+      }
+      password.addEventListener('input', checkMatch)
+      confirmPassword.addEventListener('input', checkMatch)
+
+      // Reference the error message only while the field is invalid
+      function syncError(field, invalid = !field.validity.valid) {
+        const errorId = field.dataset.errorId
+        const ids = (field.getAttribute('aria-describedby') || '').split(' ').filter(id => id && id !== errorId)
+        if (invalid) ids.push(errorId)
+        if (ids.length) field.setAttribute('aria-describedby', ids.join(' '))
+        else field.removeAttribute('aria-describedby')
+        if (invalid) field.setAttribute('aria-invalid', 'true')
+        else field.removeAttribute('aria-invalid')
+      }
+
       Array.from(forms).forEach(form => {
+        const syncErrors = () => {
+          if (form.classList.contains('was-validated')) {
+            form.querySelectorAll('[data-error-id]').forEach(field => syncError(field))
+          }
+        }
+        form.addEventListener('input', syncErrors)
+        form.addEventListener('change', syncErrors)
+
         form.addEventListener('submit', event => {
+          checkMatch()
           if (!form.checkValidity()) {
             event.preventDefault()
             event.stopPropagation()
           }
 
           form.classList.add('was-validated')
+          syncErrors()
         }, false)
       })
     })()

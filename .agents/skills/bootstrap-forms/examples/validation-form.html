@@ -20,13 +20,13 @@
               <div class="row g-3 mb-3">
                 <div class="col-md-6">
                   <label for="firstName" class="form-label">First name</label>
-                  <input type="text" class="form-control" id="firstName" aria-describedby="firstNameError" required>
+                  <input type="text" class="form-control" id="firstName" data-error-id="firstNameError" required>
                   <div class="valid-feedback">Looks good!</div>
                   <div id="firstNameError" class="invalid-feedback">Please enter your first name.</div>
                 </div>
                 <div class="col-md-6">
                   <label for="lastName" class="form-label">Last name</label>
-                  <input type="text" class="form-control" id="lastName" aria-describedby="lastNameError" required>
+                  <input type="text" class="form-control" id="lastName" data-error-id="lastNameError" required>
                   <div class="valid-feedback">Looks good!</div>
                   <div id="lastNameError" class="invalid-feedback">Please enter your last name.</div>
                 </div>
@@ -37,7 +37,7 @@
                 <label for="email" class="form-label">Email address</label>
                 <div class="input-group has-validation">
                   <span class="input-group-text">@</span>
-                  <input type="email" class="form-control" id="email" aria-describedby="emailError" required>
+                  <input type="email" class="form-control" id="email" data-error-id="emailError" required>
                   <div id="emailError" class="invalid-feedback">Please enter a valid email address.</div>
                 </div>
                 <div class="form-text">We'll never share your email with anyone else.</div>
@@ -47,12 +47,12 @@
               <div class="row g-3 mb-3">
                 <div class="col-md-6">
                   <label for="password" class="form-label">Password</label>
-                  <input type="password" class="form-control" id="password" aria-describedby="passwordError" minlength="8" required>
+                  <input type="password" class="form-control" id="password" data-error-id="passwordError" minlength="8" required>
                   <div id="passwordError" class="invalid-feedback">Password must be at least 8 characters.</div>
                 </div>
                 <div class="col-md-6">
                   <label for="confirmPassword" class="form-label">Confirm Password</label>
-                  <input type="password" class="form-control" id="confirmPassword" aria-describedby="confirmPasswordError" required>
+                  <input type="password" class="form-control" id="confirmPassword" data-error-id="confirmPasswordError" required>
                   <div id="confirmPasswordError" class="invalid-feedback">Please confirm your password.</div>
                 </div>
               </div>
@@ -60,7 +60,7 @@
               <!-- Address -->
               <div class="mb-3">
                 <label for="address" class="form-label">Address</label>
-                <input type="text" class="form-control" id="address" aria-describedby="addressError" placeholder="1234 Main St" required>
+                <input type="text" class="form-control" id="address" data-error-id="addressError" placeholder="1234 Main St" required>
                 <div id="addressError" class="invalid-feedback">Please enter your address.</div>
               </div>
 
@@ -68,12 +68,12 @@
               <div class="row g-3 mb-3">
                 <div class="col-md-6">
                   <label for="city" class="form-label">City</label>
-                  <input type="text" class="form-control" id="city" aria-describedby="cityError" required>
+                  <input type="text" class="form-control" id="city" data-error-id="cityError" required>
                   <div id="cityError" class="invalid-feedback">Please enter a city.</div>
                 </div>
                 <div class="col-md-4">
                   <label for="state" class="form-label">State</label>
-                  <select class="form-select" id="state" aria-describedby="stateError" required>
+                  <select class="form-select" id="state" data-error-id="stateError" required>
                     <option value="">Choose...</option>
                     <option value="CA">California</option>
                     <option value="NY">New York</option>
@@ -83,7 +83,7 @@
                 </div>
                 <div class="col-md-2">
                   <label for="zip" class="form-label">Zip</label>
-                  <input type="text" class="form-control" id="zip" aria-describedby="zipError" pattern="[0-9]{5}" required>
+                  <input type="text" class="form-control" id="zip" data-error-id="zipError" pattern="[0-9]{5}" required>
                   <div id="zipError" class="invalid-feedback">Please enter a valid zip code.</div>
                 </div>
               </div>
@@ -99,11 +99,11 @@
               <div class="mb-3">
                 <label class="form-label">Account Type</label>
                 <div class="form-check">
-                  <input class="form-check-input" type="radio" name="accountType" id="personal" aria-describedby="accountTypeError" value="personal" required>
+                  <input class="form-check-input" type="radio" name="accountType" id="personal" data-error-id="accountTypeError" value="personal" required>
                   <label class="form-check-label" for="personal">Personal</label>
                 </div>
                 <div class="form-check">
-                  <input class="form-check-input" type="radio" name="accountType" id="business" aria-describedby="accountTypeError" value="business" required>
+                  <input class="form-check-input" type="radio" name="accountType" id="business" data-error-id="accountTypeError" value="business" required>
                   <label class="form-check-label" for="business">Business</label>
                   <div id="accountTypeError" class="invalid-feedback">Please select an account type.</div>
                 </div>
@@ -137,7 +137,7 @@
               <!-- Terms -->
               <div class="mb-4">
                 <div class="form-check">
-                  <input class="form-check-input" type="checkbox" id="terms" aria-describedby="termsError" required>
+                  <input class="form-check-input" type="checkbox" id="terms" data-error-id="termsError" required>
                   <label class="form-check-label" for="terms">
                     I agree to the <a href="#">terms and conditions</a>
                   </label>
@@ -172,19 +172,19 @@
               <div class="row g-3">
                 <div class="col-md-4 position-relative">
                   <label for="tooltipFirstName" class="form-label">First name</label>
-                  <input type="text" class="form-control" id="tooltipFirstName" aria-describedby="tooltipFirstNameError" value="John" required>
+                  <input type="text" class="form-control" id="tooltipFirstName" data-error-id="tooltipFirstNameError" value="John" required>
                   <div class="valid-tooltip">Looks good!</div>
                   <div id="tooltipFirstNameError" class="invalid-tooltip">Please enter your first name.</div>
                 </div>
                 <div class="col-md-4 position-relative">
                   <label for="tooltipLastName" class="form-label">Last name</label>
-                  <input type="text" class="form-control" id="tooltipLastName" aria-describedby="tooltipLastNameError" value="Doe" required>
+                  <input type="text" class="form-control" id="tooltipLastName" data-error-id="tooltipLastNameError" value="Doe" required>
                   <div class="valid-tooltip">Looks good!</div>
                   <div id="tooltipLastNameError" class="invalid-tooltip">Please enter your last name.</div>
                 </div>
                 <div class="col-md-4 position-relative">
                   <label for="tooltipCity" class="form-label">City</label>
-                  <input type="text" class="form-control" id="tooltipCity" aria-describedby="tooltipCityError" required>
+                  <input type="text" class="form-control" id="tooltipCity" data-error-id="tooltipCityError" required>
                   <div class="valid-tooltip">Looks good!</div>
                   <div id="tooltipCityError" class="invalid-tooltip">Please provide a valid city.</div>
                 </div>
@@ -215,7 +215,7 @@
               <div class="input-group has-validation mb-3">
                 <span class="input-group-text">@</span>
                 <div class="form-floating">
-                  <input type="text" class="form-control" id="floatingValidationUsername" aria-describedby="floatingValidationUsernameError"
+                  <input type="text" class="form-control" id="floatingValidationUsername" data-error-id="floatingValidationUsernameError"
                          placeholder="Username" required>
                   <label for="floatingValidationUsername">Username</label>
                 </div>
@@ -259,8 +259,26 @@
       }
       username.addEventListener('input', syncUsername)
 
+      // Reference the error message only while the field is invalid
+      function syncError(field, invalid = !field.validity.valid) {
+        const errorId = field.dataset.errorId
+        const ids = (field.getAttribute('aria-describedby') || '').split(' ').filter(id => id && id !== errorId)
+        if (invalid) ids.push(errorId)
+        if (ids.length) field.setAttribute('aria-describedby', ids.join(' '))
+        else field.removeAttribute('aria-describedby')
+        if (invalid) field.setAttribute('aria-invalid', 'true')
+        else field.removeAttribute('aria-invalid')
+      }
+
       // Loop over them and prevent submission
       Array.from(forms).forEach(form => {
+        const fields = form.querySelectorAll('[data-error-id]')
+        const syncErrors = () => {
+          if (form.classList.contains('was-validated')) fields.forEach(field => syncError(field))
+        }
+        form.addEventListener('input', syncErrors)
+        form.addEventListener('change', syncErrors)
+
         form.addEventListener('submit', event => {
           checkMatch()
           if (!form.checkValidity()) {
@@ -270,10 +288,12 @@
 
           form.classList.add('was-validated')
           syncUsername()
+          syncErrors()
         }, false)
 
         form.addEventListener('reset', () => {
           form.classList.remove('was-validated')
+          fields.forEach(field => syncError(field, false))
           // Field values are restored after this event returns
           setTimeout(() => {
             checkMatch()

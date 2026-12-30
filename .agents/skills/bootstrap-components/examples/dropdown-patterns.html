@@ -426,9 +426,17 @@
     const dropdownEl = document.getElementById('jsDropdown');
     const dropdown = new bootstrap.Dropdown(dropdownEl);
 
-    document.getElementById('showDropdownBtn').addEventListener('click', () => dropdown.show());
+    // These buttons sit outside the dropdown, so stop the click before Bootstrap's
+    // outside-click handler closes the menu they just opened.
+    document.getElementById('showDropdownBtn').addEventListener('click', (event) => {
+      event.stopPropagation();
+      dropdown.show();
+    });
     document.getElementById('hideDropdownBtn').addEventListener('click', () => dropdown.hide());
-    document.getElementById('toggleDropdownBtn').addEventListener('click', () => dropdown.toggle());
+    document.getElementById('toggleDropdownBtn').addEventListener('click', (event) => {
+      event.stopPropagation();
+      dropdown.toggle();
+    });
 
     // Event listeners
     dropdownEl.addEventListener('shown.bs.dropdown', () => console.log('Dropdown shown'));

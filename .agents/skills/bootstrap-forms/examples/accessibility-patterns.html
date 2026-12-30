@@ -335,7 +335,7 @@
               <div class="mb-3">
                 <label for="liveEmail" class="form-label">Email</label>
                 <input type="email" class="form-control" id="liveEmail"
-                       aria-describedby="liveEmailError" required>
+                       data-error-id="liveEmailError" required>
                 <div id="liveEmailError" class="invalid-feedback">
                   Please enter a valid email address.
                 </div>
@@ -343,7 +343,7 @@
               <div class="mb-3">
                 <label for="livePassword" class="form-label">Password</label>
                 <input type="password" class="form-control" id="livePassword"
-                       minlength="8" aria-describedby="livePasswordError" required>
+                       minlength="8" data-error-id="livePasswordError" required>
                 <div id="livePasswordError" class="invalid-feedback">
                   Password must be at least 8 characters.
                 </div>
@@ -370,17 +370,17 @@
             <form id="focusForm" class="needs-validation" novalidate>
               <div class="mb-3">
                 <label for="focusFirst" class="form-label">First Name</label>
-                <input type="text" class="form-control" id="focusFirst" aria-describedby="focusFirstError" required>
+                <input type="text" class="form-control" id="focusFirst" data-error-id="focusFirstError" required>
                 <div id="focusFirstError" class="invalid-feedback">Please enter your first name.</div>
               </div>
               <div class="mb-3">
                 <label for="focusLast" class="form-label">Last Name</label>
-                <input type="text" class="form-control" id="focusLast" aria-describedby="focusLastError" required>
+                <input type="text" class="form-control" id="focusLast" data-error-id="focusLastError" required>
                 <div id="focusLastError" class="invalid-feedback">Please enter your last name.</div>
               </div>
               <div class="mb-3">
                 <label for="focusEmail" class="form-label">Email</label>
-                <input type="email" class="form-control" id="focusEmail" aria-describedby="focusEmailError" required>
+                <input type="email" class="form-control" id="focusEmail" data-error-id="focusEmailError" required>
                 <div id="focusEmailError" class="invalid-feedback">Please enter a valid email.</div>
               </div>
               <button type="submit" class="btn btn-primary">Submit</button>
@@ -394,13 +394,27 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
   <script>
+    // Reference the error message only while the field is invalid
     function setAriaInvalid(control) {
-      if (control.validity.valid) {
-        control.removeAttribute('aria-invalid');
-      } else {
-        control.setAttribute('aria-invalid', 'true');
-      }
+      const invalid = !control.validity.valid;
+      const errorId = control.dataset.errorId;
+      const ids = (control.getAttribute('aria-describedby') || '').split(' ').filter(id => id && id !== errorId);
+      if (invalid && errorId) ids.push(errorId);
+      if (ids.length) control.setAttribute('aria-describedby', ids.join(' '));
+      else control.removeAttribute('aria-describedby');
+      if (invalid) control.setAttribute('aria-invalid', 'true');
+      else control.removeAttribute('aria-invalid');
     }
+
+    // Keep ARIA state current once a form has been validated
+    ['liveErrorForm', 'focusForm'].forEach(function(formId) {
+      const form = document.getElementById(formId);
+      ['input', 'change'].forEach(function(type) {
+        form.addEventListener(type, function(event) {
+          if (form.classList.contains('was-validated')) setAriaInvalid(event.target);
+        });
+      });
+    });
 
     // Pattern 8: Live Error Announcements
     document.getElementById('liveErrorForm').addEventListener('submit', function(event) {
