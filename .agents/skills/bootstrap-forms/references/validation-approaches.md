@@ -139,10 +139,22 @@ function setError(field, invalid) {
   else field.removeAttribute('aria-invalid');
 }
 
-document.getElementById('serverForm').addEventListener('submit', async function(event) {
+const serverForm = document.getElementById('serverForm');
+// Bumped on every submit and every edit, so a response for older values is ignored
+let latestRequest = 0;
+
+// A server error describes the value that was sent, so clear it as soon as the field changes
+serverForm.addEventListener('input', function(event) {
+  latestRequest++;
+  event.target.classList.remove('is-invalid', 'is-valid');
+  setError(event.target, false);
+});
+
+serverForm.addEventListener('submit', async function(event) {
   event.preventDefault();
   const form = event.target;
   const formData = new FormData(form);
+  const request = ++latestRequest;
 
   try {
     const response = await fetch('/api/validate', {
@@ -150,6 +162,7 @@ document.getElementById('serverForm').addEventListener('submit', async function(
       body: formData
     });
     const result = await response.json();
+    if (request !== latestRequest) return;
 
     // Clear previous validation states
     form.querySelectorAll('.is-invalid, .is-valid').forEach(el => {
