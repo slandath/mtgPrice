@@ -1,6 +1,6 @@
-# Bootstrap component pass — Proposed
+# Bootstrap component pass — Final
 
-**Status:** Proposed (draft 2026-12-30). Not accepted, so nothing here is built yet.
+**Status:** Final (accepted by the owner in chat, 2026-12-30, with the agent's recommended answers to the open questions)
 **Source:** owner-requested review of the `bootstrap-ui` skill against the current UI (chat, 2026-12-30).
 
 ## Goal
@@ -52,7 +52,7 @@ Bring the six pages in line with the `bootstrap-ui` skill. Replace the stand-ins
 
 ### Inventory
 
-6. **Delete confirmation modal.**
+6. **Delete confirmation modal** (owner decision 2026-12-30: one shared modal).
    - One shared modal in `inventory/index.html`: `data-bs-backdrop="static"`, `aria-labelledby` on its title, a body naming the item, and a footer with Cancel plus the `POST`/`DELETE` form (`csrfField`, `methodField "DELETE"`).
    - Each row's Delete becomes `type="button"` with `data-bs-toggle="modal"`, `data-bs-target="#deleteItem"`, `data-item-name` and `data-delete-url`.
    - A `show.bs.modal` listener in `main.js` fills in the name and the form action from `relatedTarget`. This is Bootstrap's documented "Varying modal content" pattern, guarded so it runs only when the modal exists.
@@ -86,21 +86,20 @@ Bring the six pages in line with the `bootstrap-ui` skill. Replace the stand-ins
 17. **Button stacks.** Login's provider buttons move from separate `<p>` tags into `<div class="vstack gap-2 align-items-start">`. Welcome's buttons go into `<div class="hstack gap-2 flex-wrap">`.
 18. **Discord brand color.** `.btn-discord` keeps its hex values (`#5865f2` and `#4752c4`) as the one named brand exception to decision 4.
 
+### JavaScript wiring
+
+20. **Import Bootstrap through its ESM entry** (owner decision 2026-12-30).
+    - Follow Bootstrap's Vite guide. Add `@popperjs/core` at an exact `2.11.8` pin, which matches Bootstrap 5.3.9's peer dependency `^2.11.8`.
+    - Replace the bundle import in `resources/js/main.js` with `import { Tooltip } from 'bootstrap'`.
+    - Importing the ESM entry runs every component's data-attribute setup, and Bootstrap's `package.json` declares no `sideEffects`, so the bundler keeps them. Collapse, modal and dismiss keep working with no other imports. A browser check confirms this (Acceptance).
+    - Rejected: named imports from the UMD bundle. They depend on how Vite converts the bundle.
+
 ### Skill bookkeeping
 
 19. **Skill updates in the same PR.**
     - Empty the `bootstrap-ui` skill's "Known stand-ins" list.
     - Add decision 4's hex rule and the Discord exception under its "Theme" line.
     - The skill's other review items (the component-check grep, `ui-verification` cleanup, the vendored license note) are a separate PR and not part of this spec.
-
-## Open questions (owner)
-
-1. **How `main.js` imports `Tooltip`.**
-   - Recommended: follow Bootstrap's Vite guide. Add `@popperjs/core` with an exact pin and switch to `import { Tooltip } from 'bootstrap'`. Confirm in the browser that the data-attribute components still work.
-   - Alternative: named imports from the UMD bundle, with no new dependency. This relies on how Vite converts the bundle, so a browser check has to prove it.
-2. **Delete modal shape.**
-   - Recommended: one shared modal plus the documented `show.bs.modal` listener (decision 6).
-   - Alternative: one modal per row, which needs no JavaScript but repeats the modal markup for every row on each page.
 
 ## Out of scope
 
@@ -112,7 +111,7 @@ Bring the six pages in line with the `bootstrap-ui` skill. Replace the stand-ins
 ## Steps
 
 1. Layout, flash and CSS (decisions 1–5).
-2. Inventory (decisions 6–11).
+2. JavaScript wiring and inventory (decisions 20, 6–11).
 3. Forms (decisions 12–14).
 4. Dashboard, login and welcome (decisions 15–18).
 5. Skill bookkeeping (decision 19).
@@ -126,6 +125,7 @@ Bring the six pages in line with the `bootstrap-ui` skill. Replace the stand-ins
   - Invalid form fields carry `aria-invalid="true"`.
   - The dashboard renders a positive gain as `+$…` with `text-success`, a negative one as `-$…` with `text-danger`, and zero with no tone. `money` renders negatives as `-$…`.
 - **Browser check:**
+  - Collapse, modal and alert dismiss work through their data attributes after the `main.js` import change, with no console errors.
   - Dismissing a flash closes it with no request.
   - The delete modal names the clicked item and deletes that item, and clicking the backdrop doesn't close it.
   - Tooltips appear on hover and on keyboard focus.
@@ -135,8 +135,7 @@ Bring the six pages in line with the `bootstrap-ui` skill. Replace the stand-ins
 - **`ui-verification`:** every page is viewed at desktop and ~390px widths, since the layout changes.
 - **Local checks:** `gofmt -l .`, `go vet ./...`, `go test ./...`, `npm run types:check` and `npm run check` pass.
 
-## Scope contract (this draft)
+## Scope contract
 
-- **Artifacts:** this spec file only. No runtime code, no tests.
-- **Done means:** the open questions are answered and the owner accepts the spec, which then moves to Final.
-- **Deferred:** implementation returns for its own go-ahead once `specs/active.md` points here.
+- **Artifacts:** the implementation PR covers templates, `app.css`, `main.js`, `package.json`, the handlers named above, feature tests, and the `bootstrap-ui` skill edits in decision 19.
+- **Done means:** every Acceptance item passes and the PR's `Deploy verified:` record is posted.

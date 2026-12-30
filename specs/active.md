@@ -2,6 +2,6 @@
 
 This file points to the spec that governs the current task. Workers read this file first.
 
-- Active: `specs/refresh-reporting-fixes.md` (Final, accepted 2026-12-22)
-- Acceptance: the three refresh reporting fixes from #26, per the active spec.
+- Active: `specs/bootstrap-component-pass.md` (Final, accepted 2026-12-30)
+- Acceptance: the Acceptance list in the active spec, including the `bootstrap-ui` component check and `ui-verification` screenshots at desktop and ~390px.
 - To switch tasks: replace the Active line above with the new spec path. No other file governs until pointed here.
