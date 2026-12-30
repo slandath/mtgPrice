@@ -77,10 +77,12 @@ Bring the six pages in line with the `bootstrap-ui` skill. Replace the stand-ins
 ### Dashboard, login, welcome
 
 15. **Dashboard empty state.** The empty-state `<p>` becomes the same `alert-secondary` with `role="status"` as decision 10.
-16. **Gain colors.**
-    - The handler computes a tone for Unrealized gain and Return: `success` when positive, `danger` when negative, none at zero. The view adds `text-{{tone}}`.
-    - The sign stays in the text, so meaning never depends on color alone.
-    - Views stay dumb: no numeric comparisons in templates.
+16. **Gain colors and signs** (owner decision, chat 2026-12-30: keep, with the sign fixes).
+    - The handler computes a tone for Unrealized gain and Return: `success` when positive, `danger` when negative, none at zero. The view adds `text-{{tone}}`. Views stay dumb: no numeric comparisons in templates.
+    - Both cards always show their sign, so meaning never depends on color alone:
+      - Unrealized gain uses a new `signedMoney` template helper: `+$1,234.00`, `-$1,234.00`, `$0.00`.
+      - Return uses `printf "%+.2f%%"`: `+12.34%`, `-12.34%`, `+0.00%`.
+    - `formatMoney` puts the minus before the dollar sign (`-$19.99`, not today's `$-19.99`). This applies everywhere `money` renders. Update the test at `tests/feature/auth_test.go:173`, which asserts the old format.
 17. **Button stacks.** Login's provider buttons move from separate `<p>` tags into `<div class="vstack gap-2 align-items-start">`. Welcome's buttons go into `<div class="hstack gap-2 flex-wrap">`.
 18. **Discord brand color.** `.btn-discord` keeps its hex values (`#5865f2` and `#4752c4`) as the one named brand exception to decision 4.
 
@@ -99,7 +101,6 @@ Bring the six pages in line with the `bootstrap-ui` skill. Replace the stand-ins
 2. **Delete modal shape.**
    - Recommended: one shared modal plus the documented `show.bs.modal` listener (decision 6).
    - Alternative: one modal per row, which needs no JavaScript but repeats the modal markup for every row on each page.
-3. **Gain colors (decision 16).** Keep, or drop as out of scope?
 
 ## Out of scope
 
@@ -123,6 +124,7 @@ Bring the six pages in line with the `bootstrap-ui` skill. Replace the stand-ins
   - A failed fetch-price shows its danger alert on `/inventory`.
   - The index renders the failed-items Collapse (`data-bs-toggle="collapse"` and `Failed items (N)`), the delete modal (`data-bs-backdrop="static"`), and the new empty state.
   - Invalid form fields carry `aria-invalid="true"`.
+  - The dashboard renders a positive gain as `+$…` with `text-success`, a negative one as `-$…` with `text-danger`, and zero with no tone. `money` renders negatives as `-$…`.
 - **Browser check:**
   - Dismissing a flash closes it with no request.
   - The delete modal names the clicked item and deletes that item, and clicking the backdrop doesn't close it.
