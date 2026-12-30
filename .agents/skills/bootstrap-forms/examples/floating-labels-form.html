@@ -22,44 +22,44 @@
               <div class="row g-3 mb-3">
                 <div class="col-md-6">
                   <div class="form-floating">
-                    <input type="text" class="form-control" id="firstName" placeholder="John" required>
+                    <input type="text" class="form-control" id="firstName" aria-describedby="firstNameError" placeholder="John" required>
                     <label for="firstName">First name</label>
-                    <div class="invalid-feedback">Please enter your first name.</div>
+                    <div id="firstNameError" class="invalid-feedback">Please enter your first name.</div>
                   </div>
                 </div>
                 <div class="col-md-6">
                   <div class="form-floating">
-                    <input type="text" class="form-control" id="lastName" placeholder="Doe" required>
+                    <input type="text" class="form-control" id="lastName" aria-describedby="lastNameError" placeholder="Doe" required>
                     <label for="lastName">Last name</label>
-                    <div class="invalid-feedback">Please enter your last name.</div>
+                    <div id="lastNameError" class="invalid-feedback">Please enter your last name.</div>
                   </div>
                 </div>
               </div>
 
               <!-- Email -->
               <div class="form-floating mb-3">
-                <input type="email" class="form-control" id="email" placeholder="name@example.com" required>
+                <input type="email" class="form-control" id="email" aria-describedby="emailError" placeholder="name@example.com" required>
                 <label for="email">Email address</label>
-                <div class="invalid-feedback">Please enter a valid email address.</div>
+                <div id="emailError" class="invalid-feedback">Please enter a valid email address.</div>
               </div>
 
               <!-- Password -->
               <div class="form-floating mb-3">
-                <input type="password" class="form-control" id="password" placeholder="Password" minlength="8" required>
+                <input type="password" class="form-control" id="password" aria-describedby="passwordError" placeholder="Password" minlength="8" required>
                 <label for="password">Password</label>
-                <div class="invalid-feedback">Password must be at least 8 characters.</div>
+                <div id="passwordError" class="invalid-feedback">Password must be at least 8 characters.</div>
               </div>
 
               <!-- Confirm Password -->
               <div class="form-floating mb-3">
-                <input type="password" class="form-control" id="confirmPassword" placeholder="Confirm Password" required>
+                <input type="password" class="form-control" id="confirmPassword" aria-describedby="confirmPasswordError" placeholder="Confirm Password" required>
                 <label for="confirmPassword">Confirm password</label>
-                <div class="invalid-feedback">Please confirm your password.</div>
+                <div id="confirmPasswordError" class="invalid-feedback">Please confirm your password.</div>
               </div>
 
               <!-- Country Select with Floating Label -->
               <div class="form-floating mb-3">
-                <select class="form-select" id="country" required>
+                <select class="form-select" id="country" aria-describedby="countryError" required>
                   <option value="" selected disabled>Select your country</option>
                   <option value="us">United States</option>
                   <option value="ca">Canada</option>
@@ -69,7 +69,7 @@
                   <option value="fr">France</option>
                 </select>
                 <label for="country">Country</label>
-                <div class="invalid-feedback">Please select your country.</div>
+                <div id="countryError" class="invalid-feedback">Please select your country.</div>
               </div>
 
               <!-- Bio Textarea with Floating Label -->
@@ -80,11 +80,11 @@
 
               <!-- Terms Agreement -->
               <div class="form-check mb-4">
-                <input class="form-check-input" type="checkbox" id="terms" required>
+                <input class="form-check-input" type="checkbox" id="terms" aria-describedby="termsError" required>
                 <label class="form-check-label" for="terms">
                   I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
                 </label>
-                <div class="invalid-feedback">You must agree to the terms.</div>
+                <div id="termsError" class="invalid-feedback">You must agree to the terms.</div>
               </div>
 
               <!-- Submit Button -->
@@ -122,16 +122,16 @@
             <form class="needs-validation" novalidate>
               <!-- Email -->
               <div class="form-floating mb-3">
-                <input type="email" class="form-control" id="loginEmail" placeholder="name@example.com" required>
+                <input type="email" class="form-control" id="loginEmail" aria-describedby="loginEmailError" placeholder="name@example.com" required>
                 <label for="loginEmail">Email address</label>
-                <div class="invalid-feedback">Please enter your email.</div>
+                <div id="loginEmailError" class="invalid-feedback">Please enter your email.</div>
               </div>
 
               <!-- Password -->
               <div class="form-floating mb-3">
-                <input type="password" class="form-control" id="loginPassword" placeholder="Password" required>
+                <input type="password" class="form-control" id="loginPassword" aria-describedby="loginPasswordError" placeholder="Password" required>
                 <label for="loginPassword">Password</label>
-                <div class="invalid-feedback">Please enter your password.</div>
+                <div id="loginPasswordError" class="invalid-feedback">Please enter your password.</div>
               </div>
 
               <!-- Remember Me -->

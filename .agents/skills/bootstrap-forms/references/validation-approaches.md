@@ -10,8 +10,10 @@ Compare Bootstrap's three validation approaches to choose the right one for your
 | **When validates** | On submit | On submit (after `was-validated`) | After server response |
 | **JavaScript required** | No | Yes (to add `was-validated`) | Yes (AJAX) or full page reload |
 | **Customizable messages** | Limited (via `setCustomValidity`) | Full control | Full control |
-| **Works without JS** | Yes | Partial (native fallback) | Yes (with page reload) |
+| **Works without JS** | Yes | No | Yes (with page reload) |
 | **Best for** | Simple forms, progressive enhancement | Most production forms | Complex validation, database checks |
+
+A `novalidate` attribute in the markup disables native validation even when JavaScript does not run. To keep a native fallback, set `form.noValidate = true` from the script instead.
 
 ## Browser Default Validation
 
@@ -45,9 +47,9 @@ Uses Bootstrap's `.is-valid`/`.is-invalid` classes with styled feedback messages
 <form class="needs-validation" novalidate>
   <div class="mb-3">
     <label for="email" class="form-label">Email</label>
-    <input type="email" class="form-control" id="email" required>
+    <input type="email" class="form-control" id="email" aria-describedby="emailError" required>
     <div class="valid-feedback">Looks good!</div>
-    <div class="invalid-feedback">Please enter a valid email.</div>
+    <div id="emailError" class="invalid-feedback">Please enter a valid email.</div>
   </div>
   <button type="submit" class="btn btn-primary">Submit</button>
 </form>
@@ -98,8 +100,8 @@ Validates on the server and returns results via AJAX or page reload.
 <form id="serverForm">
   <div class="mb-3">
     <label for="username" class="form-label">Username</label>
-    <input type="text" class="form-control" id="username" name="username" required>
-    <div class="invalid-feedback">Username already taken.</div>
+    <input type="text" class="form-control" id="username" name="username" aria-describedby="usernameError" required>
+    <div id="usernameError" class="invalid-feedback">Username already taken.</div>
   </div>
   <button type="submit" class="btn btn-primary">Submit</button>
 </form>
@@ -224,10 +226,12 @@ document.getElementById('email').addEventListener('input', function(event) {
 ```javascript
 document.querySelectorAll('.form-control').forEach(function(input) {
   input.addEventListener('blur', function() {
-    if (this.value) {
-      this.classList.toggle('is-valid', this.checkValidity());
-      this.classList.toggle('is-invalid', !this.checkValidity());
+    if (!this.value && !this.required) {
+      this.classList.remove('is-valid', 'is-invalid');
+      return;
     }
+    this.classList.toggle('is-valid', this.checkValidity());
+    this.classList.toggle('is-invalid', !this.checkValidity());
   });
 });
 ```

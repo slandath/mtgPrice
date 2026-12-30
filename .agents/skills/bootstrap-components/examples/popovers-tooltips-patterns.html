@@ -174,12 +174,9 @@
       <p class="text-muted">Common pattern for adding help text to icons.</p>
 
       <form>
-        <label for="email" class="form-label">
-          Email address
-          <i class="bi bi-question-circle text-muted" data-bs-toggle="tooltip"
-            data-bs-title="We'll never share your email with anyone else."></i>
-        </label>
-        <input type="email" class="form-control" id="email" placeholder="name@example.com">
+        <label for="email" class="form-label">Email address</label>
+        <input type="email" class="form-control" id="email" placeholder="name@example.com" aria-describedby="emailHelp">
+        <div id="emailHelp" class="form-text">We'll never share your email with anyone else.</div>
       </form>
     </section>
 

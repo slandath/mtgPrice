@@ -332,7 +332,7 @@ To create base navigation with multiple visual styles (tabs, pills, underlines),
 <!-- Underline style -->
 <ul class="nav nav-underline">...</ul>
 
-<!-- Fill (equal width) and justify (full width) -->
+<!-- Fill (fills the row, widths follow content) and justify (fills the row, equal widths) -->
 <ul class="nav nav-pills nav-fill">...</ul>
 <ul class="nav nav-pills nav-justified">...</ul>
 
@@ -475,11 +475,17 @@ To display progress indicators for tasks, uploads, or loading states, use the pr
 <!-- Animated stripes -->
 <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: 75%"></div>
 
-<!-- Multiple bars (stacked) -->
-<div class="progress" role="progressbar" aria-label="Segment example">
-  <div class="progress-bar" style="width: 15%"></div>
-  <div class="progress-bar bg-success" style="width: 30%"></div>
-  <div class="progress-bar bg-info" style="width: 20%"></div>
+<!-- Multiple bars (stacked): one .progress wrapper per segment -->
+<div class="progress-stacked">
+  <div class="progress" role="progressbar" aria-label="Segment one" aria-valuenow="15" aria-valuemin="0" aria-valuemax="100" style="width: 15%">
+    <div class="progress-bar"></div>
+  </div>
+  <div class="progress" role="progressbar" aria-label="Segment two" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100" style="width: 30%">
+    <div class="progress-bar bg-success"></div>
+  </div>
+  <div class="progress" role="progressbar" aria-label="Segment three" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100" style="width: 20%">
+    <div class="progress-bar bg-info"></div>
+  </div>
 </div>
 ```
 

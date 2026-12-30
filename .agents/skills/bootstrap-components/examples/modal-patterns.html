@@ -43,12 +43,12 @@
         Open Scrollable Modal
       </button>
 
-      <div class="modal fade" id="scrollableModal" tabindex="-1">
+      <div class="modal fade" id="scrollableModal" tabindex="-1" aria-labelledby="scrollableModalLabel">
         <div class="modal-dialog modal-dialog-scrollable">
           <div class="modal-content">
             <div class="modal-header">
-              <h1 class="modal-title fs-5">Scrollable Modal</h1>
-              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              <h1 id="scrollableModalLabel" class="modal-title fs-5">Scrollable Modal</h1>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
               <p>This is scrollable content.</p>
@@ -70,12 +70,12 @@
         Open Centered Modal
       </button>
 
-      <div class="modal fade" id="centeredModal" tabindex="-1">
+      <div class="modal fade" id="centeredModal" tabindex="-1" aria-labelledby="centeredModalLabel">
         <div class="modal-dialog modal-dialog-centered">
           <div class="modal-content">
             <div class="modal-header">
-              <h1 class="modal-title fs-5">Centered Modal</h1>
-              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              <h1 id="centeredModalLabel" class="modal-title fs-5">Centered Modal</h1>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
               <p>This modal is vertically centered in the viewport.</p>
@@ -95,12 +95,12 @@
         Open Static Modal
       </button>
 
-      <div class="modal fade" id="staticModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+      <div class="modal fade" id="staticModal" tabindex="-1" aria-labelledby="staticModalLabel" data-bs-backdrop="static" data-bs-keyboard="false">
         <div class="modal-dialog">
           <div class="modal-content">
             <div class="modal-header">
-              <h1 class="modal-title fs-5">Static Backdrop</h1>
-              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              <h1 id="staticModalLabel" class="modal-title fs-5">Static Backdrop</h1>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
               <p>You must click a button to close this modal. Clicking outside won't work.</p>
@@ -125,12 +125,12 @@
       </div>
 
       <!-- Small Modal -->
-      <div class="modal fade" id="smModal" tabindex="-1">
+      <div class="modal fade" id="smModal" tabindex="-1" aria-labelledby="smModalLabel">
         <div class="modal-dialog modal-sm">
           <div class="modal-content">
             <div class="modal-header">
-              <h1 class="modal-title fs-5">Small Modal</h1>
-              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              <h1 id="smModalLabel" class="modal-title fs-5">Small Modal</h1>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">Small modal content.</div>
           </div>
@@ -138,12 +138,12 @@
       </div>
 
       <!-- Large Modal -->
-      <div class="modal fade" id="lgModal" tabindex="-1">
+      <div class="modal fade" id="lgModal" tabindex="-1" aria-labelledby="lgModalLabel">
         <div class="modal-dialog modal-lg">
           <div class="modal-content">
             <div class="modal-header">
-              <h1 class="modal-title fs-5">Large Modal</h1>
-              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              <h1 id="lgModalLabel" class="modal-title fs-5">Large Modal</h1>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">Large modal content.</div>
           </div>
@@ -151,12 +151,12 @@
       </div>
 
       <!-- Extra Large Modal -->
-      <div class="modal fade" id="xlModal" tabindex="-1">
+      <div class="modal fade" id="xlModal" tabindex="-1" aria-labelledby="xlModalLabel">
         <div class="modal-dialog modal-xl">
           <div class="modal-content">
             <div class="modal-header">
-              <h1 class="modal-title fs-5">Extra Large Modal</h1>
-              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              <h1 id="xlModalLabel" class="modal-title fs-5">Extra Large Modal</h1>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">Extra large modal content.</div>
           </div>
@@ -164,12 +164,12 @@
       </div>
 
       <!-- Fullscreen Modal -->
-      <div class="modal fade" id="fullModal" tabindex="-1">
+      <div class="modal fade" id="fullModal" tabindex="-1" aria-labelledby="fullModalLabel">
         <div class="modal-dialog modal-fullscreen">
           <div class="modal-content">
             <div class="modal-header">
-              <h1 class="modal-title fs-5">Fullscreen Modal</h1>
-              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              <h1 id="fullModalLabel" class="modal-title fs-5">Fullscreen Modal</h1>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">Fullscreen modal content.</div>
           </div>
@@ -184,11 +184,11 @@
         Delete Item
       </button>
 
-      <div class="modal fade" id="confirmModal" tabindex="-1">
+      <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel">
         <div class="modal-dialog modal-dialog-centered">
           <div class="modal-content">
             <div class="modal-header border-0">
-              <h1 class="modal-title fs-5 text-danger">
+              <h1 id="confirmModalLabel" class="modal-title fs-5 text-danger">
                 <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirm Delete
               </h1>
             </div>
@@ -211,12 +211,12 @@
         Add New Item
       </button>
 
-      <div class="modal fade" id="formModal" tabindex="-1">
+      <div class="modal fade" id="formModal" tabindex="-1" aria-labelledby="formModalLabel">
         <div class="modal-dialog">
           <div class="modal-content">
             <div class="modal-header">
-              <h1 class="modal-title fs-5">Add New Item</h1>
-              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              <h1 id="formModalLabel" class="modal-title fs-5">Add New Item</h1>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form>
               <div class="modal-body">

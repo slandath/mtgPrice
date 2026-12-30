@@ -183,25 +183,13 @@ CSS custom properties allow theming at three levels:
 
 ## Carousel
 
+Bootstrap 5.3's compiled CSS reads only these carousel variables. Control width, opacity, indicator sizes, caption width and transition times are Sass settings (`$carousel-*`) baked in at build time; setting a `--bs-carousel-*` property for them does nothing.
+
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `--bs-carousel-control-color` | `#fff` | Control arrow color |
-| `--bs-carousel-control-width` | `15%` | Control width |
-| `--bs-carousel-control-opacity` | `0.5` | Control opacity |
-| `--bs-carousel-control-hover-opacity` | `0.9` | Hover opacity |
-| `--bs-carousel-control-transition` | `opacity .15s ease` | Control transition |
-| `--bs-carousel-indicator-width` | `30px` | Indicator width |
-| `--bs-carousel-indicator-height` | `3px` | Indicator height |
-| `--bs-carousel-indicator-hit-area-height` | `10px` | Click area height |
-| `--bs-carousel-indicator-spacer` | `3px` | Indicator spacing |
-| `--bs-carousel-indicator-opacity` | `0.5` | Indicator opacity |
-| `--bs-carousel-indicator-active-bg` | `#fff` | Active indicator color |
-| `--bs-carousel-indicator-active-opacity` | `1` | Active indicator opacity |
-| `--bs-carousel-indicator-transition` | `opacity .6s ease` | Indicator transition |
-| `--bs-carousel-caption-width` | `70%` | Caption width |
-| `--bs-carousel-caption-color` | `#fff` | Caption text color |
-| `--bs-carousel-caption-padding-y` | `1.25rem` | Caption vertical padding |
-| `--bs-carousel-transition-duration` | `0.6s` | Slide transition time |
+| `--bs-carousel-indicator-active-bg` | `#fff` (`#000` with `.carousel-dark` or dark mode) | Indicator color |
+| `--bs-carousel-caption-color` | `#fff` (`#000` with `.carousel-dark` or dark mode) | Caption text color |
+| `--bs-carousel-control-icon-filter` | none (`invert(1) grayscale(100)` with `.carousel-dark` or dark mode) | Filter applied to the prev/next icons |
 
 ## Close Button
 
@@ -214,7 +202,7 @@ CSS custom properties allow theming at three levels:
 | `--bs-btn-close-focus-shadow` | `0 0 0 0.25rem rgba(...)` | Focus ring |
 | `--bs-btn-close-focus-opacity` | `1` | Focus opacity |
 | `--bs-btn-close-disabled-opacity` | `0.25` | Disabled opacity |
-| `--bs-btn-close-white-filter` | `invert(1) grayscale(100%) brightness(200%)` | White variant filter |
+| `--bs-btn-close-filter` | none (`invert(1) grayscale(100%) brightness(200%)` for `.btn-close-white` and dark mode) | Icon filter |
 
 ## Dropdown
 

@@ -258,8 +258,8 @@
 
       // Auto-remove after 5 seconds
       setTimeout(() => {
-        const alert = bootstrap.Alert.getOrCreateInstance(wrapper.querySelector('.alert'));
-        alert.close();
+        const element = wrapper.querySelector('.alert');
+        if (element) bootstrap.Alert.getOrCreateInstance(element).close();
       }, 5000);
     }
   </script>

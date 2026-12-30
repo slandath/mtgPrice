@@ -236,10 +236,10 @@
       </div>
 
       <h5>Links as Buttons (Disabled)</h5>
-      <p class="text-muted">Links require <code>.disabled</code> class and <code>aria-disabled="true"</code>.</p>
+      <p class="text-muted">Omit <code>href</code> so the link cannot be focused or activated. Add <code>.disabled</code> for styling and <code>aria-disabled="true"</code> for assistive technology; <code>aria-disabled</code> alone does not block activation.</p>
       <div class="d-flex gap-2 flex-wrap">
-        <a href="#" class="btn btn-primary disabled" role="button" aria-disabled="true">Disabled Link</a>
-        <a href="#" class="btn btn-secondary disabled" role="button" aria-disabled="true">Disabled Link</a>
+        <a class="btn btn-primary disabled" role="button" aria-disabled="true">Disabled Link</a>
+        <a class="btn btn-secondary disabled" role="button" aria-disabled="true">Disabled Link</a>
       </div>
     </section>
 
@@ -294,9 +294,9 @@
 
       <h5 class="mt-4">Mixed Styles</h5>
       <div class="btn-group" role="group" aria-label="Button group with mixed styles">
-        <button type="button" class="btn btn-danger"><i class="bi bi-trash"></i></button>
-        <button type="button" class="btn btn-warning"><i class="bi bi-pencil"></i></button>
-        <button type="button" class="btn btn-success"><i class="bi bi-check-lg"></i></button>
+        <button type="button" class="btn btn-danger" aria-label="Delete"><i class="bi bi-trash" aria-hidden="true"></i></button>
+        <button type="button" class="btn btn-warning" aria-label="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></button>
+        <button type="button" class="btn btn-success" aria-label="Confirm"><i class="bi bi-check-lg" aria-hidden="true"></i></button>
       </div>
 
       <h5 class="mt-4">Outlined Group</h5>
@@ -345,18 +345,18 @@
 
       <div class="btn-toolbar" role="toolbar" aria-label="Toolbar with button groups">
         <div class="btn-group me-2" role="group" aria-label="First group">
-          <button type="button" class="btn btn-primary"><i class="bi bi-type-bold"></i></button>
-          <button type="button" class="btn btn-primary"><i class="bi bi-type-italic"></i></button>
-          <button type="button" class="btn btn-primary"><i class="bi bi-type-underline"></i></button>
+          <button type="button" class="btn btn-primary" aria-label="Bold"><i class="bi bi-type-bold" aria-hidden="true"></i></button>
+          <button type="button" class="btn btn-primary" aria-label="Italic"><i class="bi bi-type-italic" aria-hidden="true"></i></button>
+          <button type="button" class="btn btn-primary" aria-label="Underline"><i class="bi bi-type-underline" aria-hidden="true"></i></button>
         </div>
         <div class="btn-group me-2" role="group" aria-label="Second group">
-          <button type="button" class="btn btn-secondary"><i class="bi bi-text-left"></i></button>
-          <button type="button" class="btn btn-secondary"><i class="bi bi-text-center"></i></button>
-          <button type="button" class="btn btn-secondary"><i class="bi bi-text-right"></i></button>
+          <button type="button" class="btn btn-secondary" aria-label="Align left"><i class="bi bi-text-left" aria-hidden="true"></i></button>
+          <button type="button" class="btn btn-secondary" aria-label="Align center"><i class="bi bi-text-center" aria-hidden="true"></i></button>
+          <button type="button" class="btn btn-secondary" aria-label="Align right"><i class="bi bi-text-right" aria-hidden="true"></i></button>
         </div>
         <div class="btn-group" role="group" aria-label="Third group">
-          <button type="button" class="btn btn-outline-secondary"><i class="bi bi-link-45deg"></i></button>
-          <button type="button" class="btn btn-outline-secondary"><i class="bi bi-image"></i></button>
+          <button type="button" class="btn btn-outline-secondary" aria-label="Insert link"><i class="bi bi-link-45deg" aria-hidden="true"></i></button>
+          <button type="button" class="btn btn-outline-secondary" aria-label="Insert image"><i class="bi bi-image" aria-hidden="true"></i></button>
         </div>
       </div>
 

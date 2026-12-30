@@ -19,8 +19,10 @@
       position: relative;
     }
     /* Smooth scroll for demos */
-    .scrollspy-example, .scrollspy-example-full {
-      scroll-behavior: smooth;
+    @media (prefers-reduced-motion: no-preference) {
+      .scrollspy-example, .scrollspy-example-full {
+        scroll-behavior: smooth;
+      }
     }
   </style>
 </head>
@@ -374,7 +376,7 @@ scrollSpy.refresh();</code></pre>
           <li>Ensure section headings have unique <code>id</code> attributes matching navigation <code>href</code> values</li>
           <li>Navigation links should use proper anchor syntax (<code>href="#section-id"</code>)</li>
           <li>Consider users who navigate with keyboard - they should be able to tab to and scroll the container</li>
-          <li>The <code>data-bs-smooth-scroll</code> option respects <code>prefers-reduced-motion</code> automatically</li>
+          <li>The <code>data-bs-smooth-scroll</code> option does not respect <code>prefers-reduced-motion</code>; omit it (or set it to <code>false</code>) to honor reduced motion</li>
         </ul>
       </div>
     </section>

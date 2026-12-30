@@ -370,18 +370,18 @@
             <form id="focusForm" class="needs-validation" novalidate>
               <div class="mb-3">
                 <label for="focusFirst" class="form-label">First Name</label>
-                <input type="text" class="form-control" id="focusFirst" required>
-                <div class="invalid-feedback">Please enter your first name.</div>
+                <input type="text" class="form-control" id="focusFirst" aria-describedby="focusFirstError" required>
+                <div id="focusFirstError" class="invalid-feedback">Please enter your first name.</div>
               </div>
               <div class="mb-3">
                 <label for="focusLast" class="form-label">Last Name</label>
-                <input type="text" class="form-control" id="focusLast" required>
-                <div class="invalid-feedback">Please enter your last name.</div>
+                <input type="text" class="form-control" id="focusLast" aria-describedby="focusLastError" required>
+                <div id="focusLastError" class="invalid-feedback">Please enter your last name.</div>
               </div>
               <div class="mb-3">
                 <label for="focusEmail" class="form-label">Email</label>
-                <input type="email" class="form-control" id="focusEmail" required>
-                <div class="invalid-feedback">Please enter a valid email.</div>
+                <input type="email" class="form-control" id="focusEmail" aria-describedby="focusEmailError" required>
+                <div id="focusEmailError" class="invalid-feedback">Please enter a valid email.</div>
               </div>
               <button type="submit" class="btn btn-primary">Submit</button>
               <small class="text-muted ms-2">Try submitting with empty fields</small>
@@ -394,10 +394,20 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
   <script>
+    function setAriaInvalid(control) {
+      if (control.validity.valid) {
+        control.removeAttribute('aria-invalid');
+      } else {
+        control.setAttribute('aria-invalid', 'true');
+      }
+    }
+
     // Pattern 8: Live Error Announcements
     document.getElementById('liveErrorForm').addEventListener('submit', function(event) {
       const form = event.target;
       const errorSummary = document.getElementById('errorSummary');
+
+      form.querySelectorAll('input, select, textarea').forEach(setAriaInvalid);
 
       if (!form.checkValidity()) {
         event.preventDefault();
@@ -409,9 +419,6 @@
           const label = form.querySelector('label[for="' + input.id + '"]');
           const labelText = label ? label.textContent : input.name;
           errors.push(labelText + ': ' + input.validationMessage);
-
-          // Add aria-invalid
-          input.setAttribute('aria-invalid', 'true');
         });
 
         // Show error summary using safe DOM methods (avoids XSS)
@@ -432,10 +439,6 @@
         errorSummary.appendChild(ul);
       } else {
         errorSummary.classList.add('d-none');
-        // Clear aria-invalid from all inputs
-        form.querySelectorAll('[aria-invalid]').forEach(function(input) {
-          input.removeAttribute('aria-invalid');
-        });
       }
 
       form.classList.add('was-validated');
@@ -444,6 +447,7 @@
     // Pattern 9: Focus Management
     document.getElementById('focusForm').addEventListener('submit', function(event) {
       const form = event.target;
+      form.querySelectorAll('input, select, textarea').forEach(setAriaInvalid);
 
       if (!form.checkValidity()) {
         event.preventDefault();
@@ -453,16 +457,10 @@
         const firstInvalid = form.querySelector(':invalid');
         if (firstInvalid) {
           firstInvalid.focus();
-          firstInvalid.setAttribute('aria-invalid', 'true');
 
           // Scroll into view smoothly
           firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
-
-        // Mark all invalid inputs
-        form.querySelectorAll(':invalid').forEach(function(input) {
-          input.setAttribute('aria-invalid', 'true');
-        });
       }
 
       form.classList.add('was-validated');

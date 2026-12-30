@@ -222,7 +222,7 @@
             </div>
 
             <!-- Featured image -->
-            <div class="placeholder bg-secondary rounded mb-4" style="height: 300px;"></div>
+            <div class="placeholder w-100 bg-secondary rounded mb-4" style="height: 300px;"></div>
 
             <!-- Paragraphs -->
             <div class="placeholder-glow mb-3">
@@ -419,7 +419,7 @@
           <li>Add <code>aria-hidden="true"</code> to placeholder containers to hide from screen readers</li>
           <li>Provide alternative loading announcements using <code>aria-live</code> regions</li>
           <li>Replace placeholders with actual content once loaded</li>
-          <li>Consider users who prefer reduced motion (animations respect <code>prefers-reduced-motion</code>)</li>
+          <li>Bootstrap's <code>placeholder-glow</code> and <code>placeholder-wave</code> animations don't check <code>prefers-reduced-motion</code>. Turn them off yourself, e.g. <code>@media (prefers-reduced-motion: reduce) { .placeholder-glow .placeholder, .placeholder-wave { animation: none; } }</code></li>
         </ul>
       </div>
 

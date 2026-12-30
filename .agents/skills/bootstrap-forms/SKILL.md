@@ -591,9 +591,9 @@ Mark invalid fields for assistive technology:
 <form class="row g-3 needs-validation" novalidate>
   <div class="col-md-6">
     <label for="validationCustom01" class="form-label">First name</label>
-    <input type="text" class="form-control" id="validationCustom01" required>
+    <input type="text" class="form-control" id="validationCustom01" aria-describedby="validationCustom01Error" required>
     <div class="valid-feedback">Looks good!</div>
-    <div class="invalid-feedback">Please provide a first name.</div>
+    <div id="validationCustom01Error" class="invalid-feedback">Please provide a first name.</div>
   </div>
   <div class="col-12">
     <button class="btn btn-primary" type="submit">Submit form</button>

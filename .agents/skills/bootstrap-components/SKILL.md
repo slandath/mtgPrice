@@ -106,7 +106,7 @@ Responsive navigation header. Use `.navbar.navbar-expand-{breakpoint}`. Contains
 
 ### Navs and Tabs
 
-Base navigation with visual styles. Styles: `.nav-tabs`, `.nav-pills`, `.nav-underline`. Layout: `.nav-fill` (equal width), `.nav-justified` (full width), `.flex-column` (vertical). For tabbed content, use `role="tablist"` with `role="tab"` buttons and `role="tabpanel"` panes.
+Base navigation with visual styles. Styles: `.nav-tabs`, `.nav-pills`, `.nav-underline`. Layout: `.nav-fill` (fills the row, item widths follow content), `.nav-justified` (fills the row, equal-width items), `.flex-column` (vertical). For tabbed content, use `role="tablist"` with `role="tab"` buttons and `role="tabpanel"` panes.
 
 ### Pagination
 

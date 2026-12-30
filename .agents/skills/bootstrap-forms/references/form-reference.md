@@ -199,7 +199,7 @@ Always include for accessibility:
 <input required aria-required="true">
 
 <!-- Invalid fields -->
-<input class="is-invalid" aria-invalid="true">
+<input class="is-invalid" aria-invalid="true" aria-describedby="error">
 <div class="invalid-feedback" id="error">Error message</div>
 ```
 
