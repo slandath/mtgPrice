@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"time"
 
+	"go.laravel.com/db"
 	"go.laravel.com/httpclient"
 	"go.laravel.com/model"
 	"go.laravel.com/numeric"
@@ -134,8 +135,9 @@ func (s *Services) RefreshAllPrices(ctx context.Context) (RefreshSummary, error)
 			summary.FailedNames = append(summary.FailedNames, items[i].Name)
 			continue
 		}
-		items[i].CurrentPrice = price
-		if err := model.Save(ctx, &items[i]); err != nil {
+		// Only the price: the rows were loaded before the loop, so saving the
+		// whole row would undo any edit made while earlier items were fetched.
+		if err := model.Update(ctx, &items[i], db.Values{"current_price": price}); err != nil {
 			summary.Failed++
 			summary.FailedNames = append(summary.FailedNames, items[i].Name)
 			continue

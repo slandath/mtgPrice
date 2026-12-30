@@ -44,6 +44,7 @@ type UpdateInventory struct {
 	Name     validation.Sometimes[string]          `json:"name"`
 	Quantity validation.Sometimes[int64]           `json:"quantity"`
 	Cost     validation.Sometimes[numeric.Decimal] `json:"cost"`
+	URL      validation.Sometimes[string]          `json:"url"`
 }
 
 func (f *UpdateInventory) Rules() validation.Rules {
@@ -51,6 +52,7 @@ func (f *UpdateInventory) Rules() validation.Rules {
 		rule.Field(&f.Name, rule.Required, rule.Max(100)),
 		rule.Field(&f.Quantity, rule.Required, rule.Min(1)),
 		rule.Field(&f.Cost, rule.Required, rule.Min(0)),
+		rule.Field(&f.URL, rule.Required, rule.URL),
 	)
 }
 
@@ -194,7 +196,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.Redirect("/inventory")
+	return web.Redirect("/inventory").With("status", "Added "+item.Name+".")
 }
 
 func Edit(r *web.Request) *web.Response {
@@ -217,20 +219,14 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if name, ok := form.Name.Get(); ok {
-		item.Name = name
-	}
-	if quantity, ok := form.Quantity.Get(); ok {
-		item.Quantity = quantity
-	}
-	if cost, ok := form.Cost.Get(); ok {
-		item.Cost = cost
-	}
-	if err := model.Save(r, &item); err != nil {
+	// Write only the fields the form sent, so a price refresh running at the
+	// same time can't be overwritten by this save, or overwrite it.
+	values := db.Values{"name": form.Name, "quantity": form.Quantity, "cost": form.Cost, "url": form.URL}
+	if err := model.Update(r, &item, values); err != nil {
 		return web.Fail(err)
 	}
 
-	return web.Redirect("/inventory")
+	return web.Redirect("/inventory").With("status", "Saved "+item.Name+".")
 }
 
 func Destroy(r *web.Request) *web.Response {
@@ -243,7 +239,7 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.Redirect("/inventory")
+	return web.Redirect("/inventory").With("status", "Deleted "+item.Name+".")
 }
 
 func FetchPrice(r *web.Request) *web.Response {
@@ -257,11 +253,10 @@ func FetchPrice(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if !ok {
-		return web.Redirect("/inventory").WithError("url", "Could not fetch price.")
+		return web.Redirect("/inventory").With("error", "Couldn't fetch a price for "+item.Name+". Check its URL.")
 	}
 
-	item.CurrentPrice = price
-	if err := model.Save(r, &item); err != nil {
+	if err := model.Update(r, &item, db.Values{"current_price": price}); err != nil {
 		return web.Fail(err)
 	}
 

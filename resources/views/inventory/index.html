@@ -25,9 +25,10 @@
 {{if .RefreshNotice}}
 <div class="alert alert-warning" role="status">{{.RefreshNotice}}
 {{if .RefreshFailed}}
-<details><summary>Failed items ({{len .RefreshFailed}})</summary>
-<ul class="mb-0">{{range .RefreshFailed}}<li>{{.}}</li>{{end}}</ul>
-</details>
+<button class="btn btn-link alert-link d-block p-0 mt-1" type="button" data-bs-toggle="collapse" data-bs-target="#failedItems" aria-expanded="false" aria-controls="failedItems">Failed items ({{len .RefreshFailed}})</button>
+<div class="collapse" id="failedItems">
+<ul class="mb-0 mt-2">{{range .RefreshFailed}}<li>{{.}}</li>{{end}}</ul>
+</div>
 {{end}}
 </div>
 {{end}}
@@ -52,16 +53,31 @@
                         {{methodField "PATCH"}}
                         <button class="btn btn-sm btn-outline-secondary" type="submit" aria-label="Fetch price for {{.Name}}"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></button>
                     </form>
-                    <form class="d-inline" method="POST" action="/inventory/{{.ID}}">
-                        {{csrfField}}
-                        {{methodField "DELETE"}}
-                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Delete {{.Name}}"><i class="bi bi-trash" aria-hidden="true"></i></button>
-                    </form>
+                    <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#deleteItemModal" data-item-name="{{.Name}}" data-delete-url="/inventory/{{.ID}}" aria-label="Delete {{.Name}}"><i class="bi bi-trash" aria-hidden="true"></i></button>
                 </td>
             </tr>
             {{end}}
         </tbody>
     </table>
+</div>
+<div class="modal fade" id="deleteItemModal" data-bs-backdrop="static" tabindex="-1" aria-labelledby="deleteItemModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" method="POST" action="">
+            {{csrfField}}
+            {{methodField "DELETE"}}
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="deleteItemModalLabel">Delete <span data-item-name>this item</span>?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0">It will be removed from your inventory. This can't be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </div>
+        </form>
+    </div>
 </div>
 {{if gt .Total 0}}
 <p class="text-body-secondary">Page {{.Page}} of {{.LastPage}} · {{.Total}} items</p>

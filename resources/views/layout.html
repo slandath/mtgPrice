@@ -41,12 +41,16 @@
             </div>
         </nav>
         <main class="container py-4">
+            {{with session "error"}}
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                {{.}}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {{end}}
             {{with session "status"}}
-            <div class="alert alert-success d-flex align-items-center gap-2" role="status">
-                <span class="flex-grow-1">{{.}}</span>
-                <form method="GET" action="" class="d-inline">
-                    <button class="btn-close d-block" type="submit" aria-label="Dismiss notification"></button>
-                </form>
+            <div class="alert alert-success alert-dismissible fade show" role="status">
+                {{.}}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
             {{end}}
             {{block "content" .}}{{end}}
