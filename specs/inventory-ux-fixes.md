@@ -30,7 +30,7 @@ Every inventory action tells the user what happened. A destructive action asks f
 
 ## Open questions (owner)
 
-The spec was accepted with these unanswered. Unless the owner says otherwise, the agent's recommendations apply: screenshots by option (a), and the proposed wording.
+The spec was accepted with these unanswered, and the proposed wording applies. **Screenshots — answered (owner, 2026-12-30): option (c).** Option (a) turned out not to work: the local `.env` has no GitHub or Discord OAuth credentials, so nobody can sign in locally. This spec ships on feature tests, and the browser check in Acceptance is waived.
 
 - **Screenshots.** `ui-verification` needs signed-in pages, but the only seeded user (`Test User`, `database/seeders/seeders.go`) can't sign in: login is GitHub/Discord OAuth only, with no password or dev login. Agents can't sign in as the owner. Options:
   - (a) The owner signs in once in the shared preview browser, and the agent takes the screenshots there.
@@ -46,7 +46,7 @@ The spec was accepted with these unanswered. Unless the owner says otherwise, th
 - The inventory page renders one `#deleteItemModal` with a static backdrop, and each row's trash button targets it with that row's name and delete URL. `DELETE /inventory/{item}` still deletes, and its existing tests pass.
 - The page no longer contains `<details>` or the `GET` dismiss form.
 - Updating with a valid URL saves it. An invalid URL fails validation, keeps the old URL, and shows the error on the edit form.
-- Browser check: the modal opens with the right item name and deletes only that item, Cancel and Escape leave it, the failed-items Collapse toggles, and both alerts dismiss without a reload. Evidence follows the open question above.
+- Browser check (waived by the owner, option (c)): the modal opens with the right item name and deletes only that item, Cancel and Escape leave it, the failed-items Collapse toggles, and both alerts dismiss without a reload.
 - `bootstrap-ui` component check run and its **Bootstrap components** list in the PR body.
 - `gofmt -l .`, `go vet ./...`, `go test ./...`, `npm run types:check` and `npm run check` pass.
 
