@@ -89,6 +89,9 @@ Bring the six pages in line with the `bootstrap-ui` skill. Replace the stand-ins
 19. **Skill updates in the same PR.**
     - Empty the `bootstrap-ui` skill's "Known stand-ins" list. Its one entry, the Failed-items `<details>`, was replaced in #39.
     - Add decision 4's hex rule and the Discord exception under its "Theme" line.
+    - Rewrite its JavaScript wiring text for decision 20 (agent decision, PR #38, from CodeRabbit's review):
+      - Rule 2 says the official bundle is loaded on every page. It becomes: Bootstrap's ESM entry is imported in `main.js`, with `@popperjs/core` pinned.
+      - "This project" says `main.js` imports `bootstrap.bundle.min.js` and to "import what you initialize from the bundle". It becomes: `main.js` imports from `'bootstrap'`, and named imports (`Tooltip`, `Toast`, `Popover`) come from that entry. There is still no global `window.bootstrap`.
     - The skill's other review items (the component-check grep, `ui-verification` cleanup, the vendored license note) are a separate PR and not part of this spec.
 
 ### JavaScript wiring
@@ -96,7 +99,8 @@ Bring the six pages in line with the `bootstrap-ui` skill. Replace the stand-ins
 20. **Import Bootstrap through its ESM entry** (owner decision 2026-12-30).
     - Follow Bootstrap's Vite guide. Add `@popperjs/core` at an exact `2.11.8` pin, which matches Bootstrap 5.3.9's peer dependency `^2.11.8`.
     - Replace the bundle import in `resources/js/main.js` with `import { Tooltip } from 'bootstrap'`. Keep #39's delete-modal listener as it is.
-    - Importing the ESM entry runs every component's data-attribute setup, and Bootstrap's `package.json` declares no `sideEffects`, so the bundler keeps them. Collapse, modal, offcanvas and dismiss keep working with no other imports. A browser check confirms this (Acceptance).
+    - Importing the ESM entry runs every component's data-attribute setup, and Bootstrap's `package.json` declares no `sideEffects`, so the bundler keeps them. Collapse, modal, offcanvas and dismiss keep working with no other imports.
+    - The browser check covers only the drawer (offcanvas) on the public pages. Modal and Collapse sit on signed-in pages, so they aren't browser-checked until a local sign-in exists. For them, the evidence is that the same entry module registers every component, plus feature tests on their markup. The implementation PR says so in its "Not verified" section (agent decision, PR #38, from CodeRabbit's review).
     - Rejected: named imports from the UMD bundle. They depend on how Vite converts the bundle.
 
 ## Out of scope
