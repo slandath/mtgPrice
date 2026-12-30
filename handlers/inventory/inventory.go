@@ -219,19 +219,10 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if name, ok := form.Name.Get(); ok {
-		item.Name = name
-	}
-	if quantity, ok := form.Quantity.Get(); ok {
-		item.Quantity = quantity
-	}
-	if cost, ok := form.Cost.Get(); ok {
-		item.Cost = cost
-	}
-	if productURL, ok := form.URL.Get(); ok {
-		item.URL = productURL
-	}
-	if err := model.Save(r, &item); err != nil {
+	// Write only the fields the form sent, so a price refresh running at the
+	// same time can't be overwritten by this save, or overwrite it.
+	values := db.Values{"name": form.Name, "quantity": form.Quantity, "cost": form.Cost, "url": form.URL}
+	if err := model.Update(r, &item, values); err != nil {
 		return web.Fail(err)
 	}
 
@@ -265,8 +256,7 @@ func FetchPrice(r *web.Request) *web.Response {
 		return web.Redirect("/inventory").With("error", "Couldn't fetch a price for "+item.Name+". Check its URL.")
 	}
 
-	item.CurrentPrice = price
-	if err := model.Save(r, &item); err != nil {
+	if err := model.Update(r, &item, db.Values{"current_price": price}); err != nil {
 		return web.Fail(err)
 	}
 

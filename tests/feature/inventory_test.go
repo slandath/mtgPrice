@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"go.laravel.com/cache"
+	"go.laravel.com/db"
 	"go.laravel.com/feature"
 	"go.laravel.com/httpclienttest"
 	"go.laravel.com/laraveltest"
@@ -225,7 +226,10 @@ func TestUpdateItem(t *testing.T) {
 func TestUpdateChangesURL(t *testing.T) {
 	client := tests.New(t)
 	user := createUser(t, client, nil)
-	item := createItem(t, client, user)
+	item := client.Create(factories.Inventory, func(item *models.Inventory) {
+		item.UserID = user.ID
+		item.CurrentPrice = numeric.New(4250, 2)
+	})
 	newURL := "https://www.tcgplayer.com/product/67890/magic-other-card"
 
 	client.ActingAs(user).
@@ -253,6 +257,44 @@ func TestUpdateRejectsInvalidURL(t *testing.T) {
 	if got := findItem(t, client, item.ID); got.URL != item.URL {
 		t.Fatalf("expected url to stay %q, got %q", item.URL, got.URL)
 	}
+}
+
+func TestRefreshKeepsEditsMadeDuringTheFetch(t *testing.T) {
+	client := tests.New(t)
+	admin := createUser(t, client, func(user *models.User) { user.Role = "admin" })
+	item := createItem(t, client, admin)
+	editedURL := "https://www.tcgplayer.com/product/67890/magic-edited-card"
+
+	// The user saves a new URL while the refresh is still fetching this item's price.
+	httpclienttest.New(client).Respond("mpapi.tcgplayer.com/*", httpclienttest.AnswerFunc(func(*httpclienttest.Request) httpclienttest.Answer {
+		if _, err := model.Query[models.Inventory]().WhereEq("id", item.ID).Update(client.Context(), db.Values{"url": editedURL}); err != nil {
+			t.Errorf("editing item mid-fetch: %v", err)
+		}
+		return httpclienttest.JSON([]map[string]any{{"printingType": "Normal", "marketPrice": 12.5}})
+	}))
+
+	client.ActingAs(admin).Post("/inventory/refresh-all", nil).AssertRedirect("/inventory")
+
+	got := findItem(t, client, item.ID)
+	if got.URL != editedURL {
+		t.Fatalf("refresh reverted the URL edit: got %q", got.URL)
+	}
+	if !got.CurrentPrice.Equal(numeric.New(1250, 2)) {
+		t.Fatalf("expected price 12.50, got %s", got.CurrentPrice.String())
+	}
+}
+
+func TestInvalidFieldsAreMarkedInvalid(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+
+	client.ActingAs(user).WithoutRedirects().
+		Post("/inventory", itemForm("Bolt", 1, "1.00", "not-a-url")).
+		AssertStatus(302)
+
+	client.ActingAs(user).Get("/inventory/create").AssertOK().
+		AssertSee(`aria-invalid="true" aria-describedby="url-error"`).
+		AssertDontSee(`aria-describedby="name-error"`)
 }
 
 func TestEditFormShowsURL(t *testing.T) {
