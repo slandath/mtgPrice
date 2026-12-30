@@ -2,7 +2,7 @@
 
 **Status:** Proposed (accepted via `go` to start)
 **Date:** 2026-12-06
-**Amendment (2026-12-30, owner):** the CSS-only, no-Bootstrap-JS decision is withdrawn. The official bundle (`bootstrap.bundle.min.js`, already imported in `resources/js/main.js`) is part of the stack, and any Bootstrap 5.3 component may be used through its documented `data-bs-*` attributes and initialization. Hand-rolled JavaScript for anything Bootstrap provides stays out. A feature that needs JavaScript Bootstrap doesn't provide is flagged `needs-owner`. See the `bootstrap-ui` skill.
+**Amendment (2026-12-30, owner):** the CSS-only, no-Bootstrap-JS decision is withdrawn. The official bundle (`bootstrap.bundle.min.js`, already imported in `resources/js/main.js`) is part of the stack, and any Bootstrap 5.3 component may be used through its documented `data-bs-*` attributes and initialization. Other JavaScript is fine, but never where CSS or a Bootstrap component would do the job. See the `bootstrap-ui` skill.
 
 ## Goal
 
@@ -44,9 +44,8 @@ Key decisions:
 - Bootstrap's own JavaScript, not ours (amended 2026-12-30; originally
   CSS-only): pages use Bootstrap components, including the JS-driven ones
   (collapse, accordion, modal, toast, dropdown, tabs, tooltip), through the
-  official bundle. No hand-rolled JavaScript for anything a Bootstrap
-  component does. JavaScript for a need no component covers goes to the
-  owner (`needs-owner`) before it's written.
+  official bundle. No JavaScript for anything CSS or a Bootstrap component
+  can do. JavaScript for anything else is fine.
 
 ## Steps
 
