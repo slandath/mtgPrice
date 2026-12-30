@@ -21,6 +21,11 @@
         <input class="form-control{{if error "cost"}} is-invalid{{end}}" id="cost" name="cost" inputmode="decimal" value="{{old "cost" .Cost}}"{{with error "cost"}} aria-describedby="cost-error"{{end}}>
         {{with error "cost"}}<div class="invalid-feedback" id="cost-error">{{.}}</div>{{end}}
     </div>
+    <div class="mb-3">
+        <label class="form-label" for="url">URL</label>
+        <input class="form-control{{if error "url"}} is-invalid{{end}}" id="url" name="url" inputmode="url" value="{{old "url" .URL}}"{{with error "url"}} aria-describedby="url-error"{{end}}>
+        {{with error "url"}}<div class="invalid-feedback" id="url-error">{{.}}</div>{{end}}
+    </div>
     <button class="btn btn-primary" type="submit">Save</button>
     <a class="btn btn-link" href="/inventory">Cancel</a>
 </form>

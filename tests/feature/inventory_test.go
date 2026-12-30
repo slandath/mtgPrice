@@ -170,7 +170,8 @@ func TestStoreCreatesItem(t *testing.T) {
 
 	client.ActingAs(user).
 		Post("/inventory", itemForm("Lightning Bolt", 4, "19.99", "https://www.tcgplayer.com/product/12345/magic-test-card")).
-		AssertRedirect("/inventory")
+		AssertRedirect("/inventory").
+		AssertSessionHas("status", "Added Lightning Bolt.")
 
 	client.ActingAs(user).Get("/inventory").AssertOK().AssertSee("Lightning Bolt")
 	if got := countItems(t, client, user); got != 1 {
@@ -213,11 +214,55 @@ func TestUpdateItem(t *testing.T) {
 
 	client.ActingAs(user).
 		Patch(fmt.Sprintf("/inventory/%d", item.ID), url.Values{"name": {"Shock"}}).
-		AssertRedirect("/inventory")
+		AssertRedirect("/inventory").
+		AssertSessionHas("status", "Saved Shock.")
 
 	if got := findItem(t, client, item.ID); got.Name != "Shock" {
 		t.Fatalf("expected name Shock, got %q", got.Name)
 	}
+}
+
+func TestUpdateChangesURL(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	item := createItem(t, client, user)
+	newURL := "https://www.tcgplayer.com/product/67890/magic-other-card"
+
+	client.ActingAs(user).
+		Patch(fmt.Sprintf("/inventory/%d", item.ID), url.Values{"url": {newURL}}).
+		AssertRedirect("/inventory")
+
+	got := findItem(t, client, item.ID)
+	if got.URL != newURL {
+		t.Fatalf("expected url %q, got %q", newURL, got.URL)
+	}
+	if !got.CurrentPrice.Equal(item.CurrentPrice) {
+		t.Fatalf("expected price to stay %s, got %s", item.CurrentPrice.String(), got.CurrentPrice.String())
+	}
+}
+
+func TestUpdateRejectsInvalidURL(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	item := createItem(t, client, user)
+
+	client.ActingAs(user).
+		Patch(fmt.Sprintf("/inventory/%d", item.ID), url.Values{"url": {"not-a-url"}}).
+		AssertInvalid("url")
+
+	if got := findItem(t, client, item.ID); got.URL != item.URL {
+		t.Fatalf("expected url to stay %q, got %q", item.URL, got.URL)
+	}
+}
+
+func TestEditFormShowsURL(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	item := createItem(t, client, user)
+
+	client.ActingAs(user).Get(fmt.Sprintf("/inventory/%d/edit", item.ID)).AssertOK().
+		AssertSee(`name="url"`).
+		AssertSee(item.URL)
 }
 
 func TestUpdateRejectsOtherUsersItems(t *testing.T) {
@@ -251,7 +296,9 @@ func TestDestroyItem(t *testing.T) {
 	theirs := createItem(t, client, other)
 
 	client.ActingAs(user).Delete(fmt.Sprintf("/inventory/%d", theirs.ID)).AssertStatus(404)
-	client.ActingAs(user).Delete(fmt.Sprintf("/inventory/%d", own.ID)).AssertRedirect("/inventory")
+	client.ActingAs(user).Delete(fmt.Sprintf("/inventory/%d", own.ID)).
+		AssertRedirect("/inventory").
+		AssertSessionHas("status", "Deleted "+own.Name+".")
 
 	if got := countItems(t, client, user); got != 0 {
 		t.Fatalf("expected 0 items after delete, got %d", got)
@@ -287,11 +334,39 @@ func TestFetchPriceHandlesUnfetchableURL(t *testing.T) {
 
 	client.ActingAs(user).
 		Patch(fmt.Sprintf("/inventory/%d/fetch-price", item.ID), nil).
-		AssertRedirect("/inventory")
+		AssertRedirect("/inventory").
+		AssertSessionHas("error", "Couldn't fetch a price for "+item.Name+". Check its URL.")
 
 	if got := findItem(t, client, item.ID); !got.CurrentPrice.Equal(numeric.New(0, 0)) {
 		t.Fatalf("expected price to stay 0.00, got %s", got.CurrentPrice.String())
 	}
+}
+
+func TestFlashedMessagesAreDismissibleAlerts(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+
+	client.ActingAs(user).
+		WithSession(map[string]any{"error": "Couldn't fetch a price for Bolt. Check its URL.", "status": "Saved Bolt."}).
+		Get("/inventory").AssertOK().
+		AssertSee(`<div class="alert alert-danger alert-dismissible fade show" role="alert">`).
+		AssertSee("Couldn&#39;t fetch a price for Bolt. Check its URL.").
+		AssertSee(`<div class="alert alert-success alert-dismissible fade show" role="status">`).
+		AssertSee("Saved Bolt.").
+		AssertSee(`data-bs-dismiss="alert"`).
+		AssertDontSee(`aria-label="Dismiss notification"`)
+}
+
+func TestDeleteAsksForConfirmation(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	item := createItem(t, client, user)
+
+	client.ActingAs(user).Get("/inventory").AssertOK().
+		AssertSee(`id="deleteItemModal" data-bs-backdrop="static"`).
+		AssertSee(`data-bs-target="#deleteItemModal"`).
+		AssertSee(fmt.Sprintf(`data-delete-url="/inventory/%d"`, item.ID)).
+		AssertSee(`data-item-name="` + item.Name + `"`)
 }
 
 func TestRefreshAllIsAdminOnlyByDefault(t *testing.T) {
@@ -340,7 +415,10 @@ func TestAdminSeesRefreshReportAfterRefreshAll(t *testing.T) {
 
 	client.ActingAs(admin).Get("/inventory").AssertOK().
 		AssertSee("Last price refresh: updated 1 of 2, failed 1: Bad Box").
-		AssertSee("Failed items (1)")
+		AssertSee("Failed items (1)").
+		AssertSee(`data-bs-toggle="collapse" data-bs-target="#failedItems"`).
+		AssertSee(`<div class="collapse" id="failedItems">`).
+		AssertDontSee("<details")
 }
 
 func TestRefreshFailureNamesAreFullyListed(t *testing.T) {
