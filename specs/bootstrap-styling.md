@@ -2,6 +2,7 @@
 
 **Status:** Proposed (accepted via `go` to start)
 **Date:** 2026-12-06
+**Amendment (2026-12-30, owner):** the CSS-only, no-Bootstrap-JS decision is withdrawn. The official bundle (`bootstrap.bundle.min.js`, already imported in `resources/js/main.js`) is part of the stack, and any Bootstrap 5.3 component may be used through its documented `data-bs-*` attributes and initialization. Hand-rolled JavaScript for anything Bootstrap provides stays out. A feature that needs JavaScript Bootstrap doesn't provide is flagged `needs-owner`. See the `bootstrap-ui` skill.
 
 ## Goal
 
@@ -25,8 +26,8 @@ stone neutrals, Arial stack).
 ## Approach
 
 Bootstrap 5.3.9 (stable November 2026; 6.x is alpha and out of scope) via npm,
-bundled by the existing Vite chain — CSS only, no Bootstrap JS or Popper, since
-none of our pages need dropdowns, modals, or tooltips. Theming through Bootstrap
+bundled by the existing Vite chain: the CSS plus the official JS bundle (Popper
+included), so every Bootstrap component is available (amended 2026-12-30). Theming through Bootstrap
 CSS variables (`--bs-primary`, `--bs-body-bg`, `--bs-font-sans`) mapped to the
 old palette, not a custom build. Taste constraints apply: no gradients, no
 look-alike cards, real type hierarchy, motion respecting
@@ -40,9 +41,12 @@ Key decisions:
   Tailwind's cadence for a thinner accessibility story.
 - Bootstrap over staying with Tailwind: utility soup is the opposite of the
   opinionated, ARIA-first direction requested.
-- CSS-only integration: keeps the bundle small and avoids a JS story the
-  server-rendered pages do not need; revisit only if a page genuinely needs a
-  Bootstrap JS behavior.
+- Bootstrap's own JavaScript, not ours (amended 2026-12-30; originally
+  CSS-only): pages use Bootstrap components, including the JS-driven ones
+  (collapse, accordion, modal, toast, dropdown, tabs, tooltip), through the
+  official bundle. No hand-rolled JavaScript for anything a Bootstrap
+  component does. JavaScript for a need no component covers goes to the
+  owner (`needs-owner`) before it's written.
 
 ## Steps
 
@@ -76,5 +80,7 @@ Key decisions:
 
 - Bootstrap 6 alpha exists upstream; the exact 5.3.9 pin insulates the build
   until a deliberate upgrade.
-- If a future page needs a Bootstrap JS behavior (modal, dropdown), that
-  reopens the CSS-only decision and adds the JS bundle via Vite.
+- The JS bundle is imported as a module through Vite, so there may be no
+  global `window.bootstrap`. Components that need initialization (tooltips,
+  popovers, toasts) import it in `resources/js/main.js` and are checked in a
+  real browser.
