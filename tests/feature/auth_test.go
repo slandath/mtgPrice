@@ -9,6 +9,7 @@ import (
 	"go.laravel.com/httpclienttest"
 	"go.laravel.com/laraveltest"
 	"go.laravel.com/model"
+	"go.laravel.com/numeric"
 
 	"app/database/factories"
 	"app/handlers/sociallogin"
@@ -76,7 +77,10 @@ func TestUnverifiedEmailsCannotSignUp(t *testing.T) {
 	profile.EmailVerified = false
 	github := client.FakeSocial(social.GitHub, profile)
 
-	github.Get("/auth/github/callback").AssertRedirect("/login")
+	github.Get("/auth/github/callback").AssertRedirect("/login").
+		AssertSessionHas("error", "We couldn't confirm your email address.").
+		AssertSee(`<div class="alert alert-danger alert-dismissible fade show" role="alert">`).
+		AssertSee("We couldn&#39;t confirm your email address.")
 
 	client.AssertDatabaseMissing("users", db.Values{"email": "taylor@laravel.com"})
 }
@@ -144,7 +148,11 @@ func TestBannedUsersCannotLogBackIn(t *testing.T) {
 	profile.Email = "banned@example.com"
 	github := client.FakeSocial(social.GitHub, profile)
 
-	github.Get("/auth/github/callback").AssertRedirect("/login")
+	github.Get("/auth/github/callback").AssertRedirect("/login").
+		AssertSessionHas("error", "This account has been banned.").
+		AssertSee(`<div class="alert alert-danger alert-dismissible fade show" role="alert">`).
+		AssertSee("This account has been banned.").
+		AssertDontSee(`alert-success`)
 
 	client.Get("/dashboard").AssertRedirect("/login")
 }
@@ -170,9 +178,49 @@ func TestDashboardShowsTotals(t *testing.T) {
 		AssertViewHas("Summary.ItemCount", 1).
 		AssertSee("$0.00").
 		AssertSee("$19.99").
-		AssertSee("$-19.99").
-		AssertSee("-100.00%").
+		AssertSee("-$19.99").
+		AssertDontSee("$-19.99").
+		AssertSee(`<p class="card-text fs-4 mb-0 text-danger">-$19.99</p>`).
+		AssertSee(`<p class="card-text fs-4 mb-0 text-danger">-100.00%</p>`).
 		AssertSee("<svg")
+}
+
+func TestDashboardShowsGainsWithSignAndTone(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	client.Create(factories.Inventory, func(item *models.Inventory) {
+		item.UserID = user.ID
+		item.Cost = numeric.New(1000, 2)
+		item.CurrentPrice = numeric.New(123400, 2)
+	})
+
+	client.ActingAs(user).Get("/dashboard").AssertOK().
+		AssertSee(`<p class="card-text fs-4 mb-0 text-success">&#43;$1,224.00</p>`).
+		AssertSee(`<p class="card-text fs-4 mb-0 text-success">&#43;12240.00%</p>`)
+}
+
+func TestDashboardShowsZeroGainWithoutTone(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	client.Create(factories.Inventory, func(item *models.Inventory) {
+		item.UserID = user.ID
+		item.Cost = numeric.New(1000, 2)
+		item.CurrentPrice = numeric.New(1000, 2)
+	})
+
+	client.ActingAs(user).Get("/dashboard").AssertOK().
+		AssertSee(`<p class="card-text fs-4 mb-0">$0.00</p>`).
+		AssertSee(`<p class="card-text fs-4 mb-0">&#43;0.00%</p>`).
+		AssertDontSee("text-success").
+		AssertDontSee("text-danger")
+}
+
+func TestEmptyDashboardShowsEmptyState(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+
+	client.ActingAs(user).Get("/dashboard").AssertOK().
+		AssertSee(`<div class="alert alert-secondary" role="status">No items yet. <a href="/inventory/create" class="alert-link">Add your first item</a>.</div>`)
 }
 
 func TestDiscordUserMapping(t *testing.T) {

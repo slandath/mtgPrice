@@ -12,6 +12,7 @@
         "check:fix": "vp check --fix"
     },
     "dependencies": {
+        "@popperjs/core": "2.11.8",
         "bootstrap": "5.3.9",
         "bootstrap-icons": "1.13.2"
     },

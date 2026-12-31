@@ -21,11 +21,11 @@
     </div></div></div>
     <div class="col"><div class="card h-100"><div class="card-body">
         <h2 class="card-title h6 text-body-secondary">Unrealized gain</h2>
-        <p class="card-text fs-4 mb-0">{{money .Summary.Gain}}</p>
+        <p class="card-text fs-4 mb-0{{with .GainTone}} text-{{.}}{{end}}">{{signedMoney .Summary.Gain}}</p>
     </div></div></div>
     <div class="col"><div class="card h-100"><div class="card-body">
         <h2 class="card-title h6 text-body-secondary">Return</h2>
-        <p class="card-text fs-4 mb-0">{{printf "%.2f%%" .Summary.GainPct}}</p>
+        <p class="card-text fs-4 mb-0{{with .ReturnTone}} text-{{.}}{{end}}">{{printf "%+.2f%%" .Summary.GainPct}}</p>
     </div></div></div>
 </div>
 
@@ -47,6 +47,6 @@
 {{end}}
 
 {{if not .Holdings}}
-<p>No items yet. <a href="/inventory/create">Add your first item</a>.</p>
+<div class="alert alert-secondary" role="status">No items yet. <a href="/inventory/create" class="alert-link">Add your first item</a>.</div>
 {{end}}
 {{end}}

@@ -1,6 +1,7 @@
 package dashboard
 
 import (
+	"cmp"
 	"html/template"
 	"image/color"
 
@@ -18,6 +19,8 @@ type DashboardPage struct {
 	GainersChart template.HTML
 	LosersChart  template.HTML
 	HasCharts    bool
+	GainTone     string
+	ReturnTone   string
 }
 
 func Show(r *web.Request) *web.Response {
@@ -33,7 +36,13 @@ func Show(r *web.Request) *web.Response {
 	topGainers := gainers(holdings, 3)
 	topLosers := losers(holdings, 3)
 
-	page := DashboardPage{Name: user.Name, Summary: summary, Holdings: holdings}
+	page := DashboardPage{
+		Name:       user.Name,
+		Summary:    summary,
+		Holdings:   holdings,
+		GainTone:   tone(summary.Gain.Sign()),
+		ReturnTone: tone(cmp.Compare(summary.GainPct, 0)),
+	}
 	if len(holdings) > 0 {
 		page.HasCharts = true
 		if chart, err := topChart(top); err != nil {
@@ -54,6 +63,17 @@ func Show(r *web.Request) *web.Response {
 	}
 
 	return web.View("dashboard.index", page)
+}
+
+// tone is the Bootstrap text color for a gain, so templates never compare numbers.
+func tone(sign int) string {
+	switch {
+	case sign > 0:
+		return "success"
+	case sign < 0:
+		return "danger"
+	}
+	return ""
 }
 
 func topChart(top []Holding) (string, error) {

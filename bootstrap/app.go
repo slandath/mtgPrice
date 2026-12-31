@@ -46,7 +46,8 @@ func Options() laravel.Options {
 		Views: resources.Views,
 		ViewFuncs: func(ctx context.Context) template.FuncMap {
 			return template.FuncMap{
-				"money": formatMoney,
+				"money":       formatMoney,
+				"signedMoney": signedMoney,
 			}
 		},
 
@@ -79,23 +80,30 @@ func Options() laravel.Options {
 }
 
 func formatMoney(price numeric.Decimal) string {
-	rounded := price.Round(2).String()
-	intPart := rounded
-	fracPart := ""
-	if i := strings.IndexByte(rounded, '.'); i >= 0 {
-		intPart, fracPart = rounded[:i], rounded[i:]
+	rounded := price.Round(2)
+	sign := ""
+	if rounded.Sign() < 0 {
+		sign = "-"
 	}
-	return "$" + groupDigits(intPart) + fracPart
+	digits := rounded.Abs().String()
+	intPart, fracPart := digits, ""
+	if i := strings.IndexByte(digits, '.'); i >= 0 {
+		intPart, fracPart = digits[:i], digits[i:]
+	}
+	return sign + "$" + groupDigits(intPart) + fracPart
+}
+
+// signedMoney always shows the sign, so a gain's meaning never depends on
+// its color alone.
+func signedMoney(price numeric.Decimal) string {
+	if price.Round(2).Sign() > 0 {
+		return "+" + formatMoney(price)
+	}
+	return formatMoney(price)
 }
 
 func groupDigits(digits string) string {
-	negative := strings.HasPrefix(digits, "-")
-	digits = strings.TrimPrefix(digits, "-")
-
 	var out strings.Builder
-	if negative {
-		out.WriteByte('-')
-	}
 	leading := len(digits) % 3
 	if leading == 0 {
 		leading = 3

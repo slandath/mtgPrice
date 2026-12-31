@@ -51,6 +51,7 @@ Bring the six pages in line with the `bootstrap-ui` skill. Replace the stand-ins
 4. **Colors only through theme variables.**
    - Hex values may appear only as values of the `--bs-*` theme variables in `:root`, plus the Discord brand button (decision 18).
    - `.btn-primary` hover and active become `color-mix(in srgb, var(--bs-primary) 85%, black)`.
+   - The theme variables are declared on `:root, [data-bs-theme='light']`, not on `:root` alone. Bootstrap's light-mode block re-declares `--bs-primary`, the body colors and the link color, so decision 3's light drawer would otherwise reset them to Bootstrap's defaults (agent decision, PR #40).
 5. **Cleanup.** Delete the dead `#navToggle` rule and the `.navbar-toggler` cursor rule. Drop the inner `<nav aria-label="Site">` wrapper and keep its `<ul>`.
 
 ### Inventory

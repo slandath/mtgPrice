@@ -24,6 +24,9 @@ import (
 	"app/tests"
 )
 
+// alertClose is the close button every dismissible alert ends with.
+const alertClose = `<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>`
+
 func createUser(t testing.TB, client *laraveltest.Client, mutate func(*models.User)) *models.User {
 	t.Helper()
 	user := client.Create(factories.User, func(user *models.User) {
@@ -162,7 +165,43 @@ func TestEmptyInventoryShowsEmptyMessage(t *testing.T) {
 	user := createUser(t, client, nil)
 
 	client.ActingAs(user).Get("/inventory").AssertOK().
-		AssertSee("No items found for user")
+		AssertSee(`<div class="alert alert-secondary" role="status">No items yet. <a href="/inventory/create" class="alert-link">Add your first item</a>.</div>`).
+		AssertDontSee("No items found for user")
+}
+
+func TestInventoryRowsHaveTooltipsAndAlignedNumbers(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	client.Create(factories.Inventory, func(item *models.Inventory) {
+		item.UserID = user.ID
+		item.Name = "Bolt"
+		item.Quantity = 7
+		item.CurrentPrice = numeric.New(4250, 2)
+		item.Cost = numeric.New(1999, 2)
+	})
+
+	client.ActingAs(user).Get("/inventory").AssertOK().
+		AssertSee(`aria-label="Edit Bolt" data-bs-title="Edit"`).
+		AssertSee(`aria-label="Fetch price for Bolt" data-bs-title="Fetch price"`).
+		AssertSee(`aria-label="Delete Bolt" data-bs-title="Delete"`).
+		AssertSee(`<th scope="col" class="text-end">QTY</th><th scope="col" class="text-end">Price</th><th scope="col" class="text-end">Cost</th>`).
+		AssertSee(`<td class="text-end">7</td>`).
+		AssertSee(`<td class="text-end">$42.50</td>`).
+		AssertSee(`<td class="text-end">$19.99</td>`)
+}
+
+func TestFormsShowCostAsMoneyAndExplainURL(t *testing.T) {
+	client := tests.New(t)
+	user := createUser(t, client, nil)
+	item := createItem(t, client, user)
+
+	for _, path := range []string{"/inventory/create", fmt.Sprintf("/inventory/%d/edit", item.ID)} {
+		client.ActingAs(user).Get(path).AssertOK().
+			AssertSee(`<div class="input-group has-validation">`).
+			AssertSee(`<span class="input-group-text">$</span>`).
+			AssertSee(`aria-describedby="url-help"`).
+			AssertSee(`<div class="form-text" id="url-help">The product page the price is read from.</div>`)
+	}
 }
 
 func TestStoreCreatesItem(t *testing.T) {
@@ -293,7 +332,7 @@ func TestInvalidFieldsAreMarkedInvalid(t *testing.T) {
 		AssertStatus(302)
 
 	client.ActingAs(user).Get("/inventory/create").AssertOK().
-		AssertSee(`aria-invalid="true" aria-describedby="url-error"`).
+		AssertSee(`aria-describedby="url-help url-error" aria-invalid="true"`).
 		AssertDontSee(`aria-describedby="name-error"`)
 }
 
@@ -460,6 +499,8 @@ func TestAdminSeesRefreshReportAfterRefreshAll(t *testing.T) {
 		AssertSee("Failed items (1)").
 		AssertSee(`data-bs-toggle="collapse" data-bs-target="#failedItems"`).
 		AssertSee(`<div class="collapse" id="failedItems">`).
+		AssertSee(`<div class="alert alert-warning alert-dismissible fade show" role="status">`).
+		AssertSeeInOrder(`role="status">Last price refresh`, `id="failedItems"`, alertClose, `<div class="table-responsive">`).
 		AssertDontSee("<details")
 }
 
@@ -498,7 +539,7 @@ func TestFinishedRefreshDeliveredOnLaterRequest(t *testing.T) {
 	}
 
 	client.ActingAs(admin).Get("/inventory").AssertOK().
-		AssertSee("Price refresh finished: updated 3 of 4, failed 1: Late Box")
+		AssertSee(`<div class="alert alert-success alert-dismissible fade show" role="status">` + "\n    Price refresh finished: updated 3 of 4, failed 1: Late Box\n    " + alertClose + "\n</div>")
 
 	client.ActingAs(admin).Get("/inventory").AssertOK().
 		AssertDontSee("Price refresh finished:").
@@ -530,7 +571,7 @@ func TestFailedRefreshShowsFailureOnce(t *testing.T) {
 	}
 
 	client.ActingAs(admin).Get("/inventory").AssertOK().
-		AssertSee("Price refresh failed.").
+		AssertSee(`<div class="alert alert-danger alert-dismissible fade show" role="alert">` + "\n    Price refresh failed. The worker logs have the error.\n    " + alertClose + "\n</div>").
 		AssertDontSee("Price refresh running")
 	client.ActingAs(admin).Get("/inventory").AssertOK().
 		AssertDontSee("Price refresh failed.").
@@ -570,7 +611,7 @@ func TestPendingRefreshShowsRunningNotice(t *testing.T) {
 	}
 
 	client.ActingAs(admin).Get("/inventory").AssertOK().
-		AssertSee("Price refresh running")
+		AssertSee(`<div class="alert alert-info" role="status"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Price refresh running`)
 }
 
 func TestRefreshReportHiddenFromNonAdmins(t *testing.T) {

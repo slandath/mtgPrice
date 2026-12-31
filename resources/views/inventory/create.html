@@ -17,13 +17,17 @@
     </div>
     <div class="mb-3">
         <label class="form-label" for="cost">Cost</label>
-        <input class="form-control{{if error "cost"}} is-invalid{{end}}" id="cost" name="cost" inputmode="decimal" value="{{old "cost" .}}"{{with error "cost"}} aria-invalid="true" aria-describedby="cost-error"{{end}}>
-        {{with error "cost"}}<div class="invalid-feedback" id="cost-error">{{.}}</div>{{end}}
+        <div class="input-group has-validation">
+            <span class="input-group-text">$</span>
+            <input class="form-control{{if error "cost"}} is-invalid{{end}}" id="cost" name="cost" inputmode="decimal" value="{{old "cost" .}}"{{with error "cost"}} aria-invalid="true" aria-describedby="cost-error"{{end}}>
+            {{with error "cost"}}<div class="invalid-feedback" id="cost-error">{{.}}</div>{{end}}
+        </div>
     </div>
     <div class="mb-3">
         <label class="form-label" for="url">URL</label>
-        <input class="form-control{{if error "url"}} is-invalid{{end}}" id="url" name="url" inputmode="url" value="{{old "url" .}}"{{with error "url"}} aria-invalid="true" aria-describedby="url-error"{{end}}>
+        <input class="form-control{{if error "url"}} is-invalid{{end}}" id="url" name="url" inputmode="url" value="{{old "url" .}}" aria-describedby="url-help{{if error "url"}} url-error{{end}}"{{if error "url"}} aria-invalid="true"{{end}}>
         {{with error "url"}}<div class="invalid-feedback" id="url-error">{{.}}</div>{{end}}
+        <div class="form-text" id="url-help">The product page the price is read from.</div>
     </div>
     <button class="btn btn-primary" type="submit">Add</button>
     <a class="btn btn-link" href="/inventory">Cancel</a>
