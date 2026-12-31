@@ -1,4 +1,11 @@
-import 'bootstrap/dist/js/bootstrap.bundle.min.js';
+// Bootstrap's ESM entry registers every component's data-bs-* API on import.
+import { Tooltip } from 'bootstrap';
+
+// Bootstrap's tooltips are opt-in. Select on data-bs-title rather than
+// data-bs-toggle="tooltip" because the delete button's toggle is "modal".
+for (const element of document.querySelectorAll('[data-bs-title]')) {
+    new Tooltip(element);
+}
 
 // Bootstrap's "Varying modal content" pattern: the delete modal is shared, so
 // fill in the item from the button that opened it.

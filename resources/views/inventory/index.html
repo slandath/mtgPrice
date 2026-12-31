@@ -14,22 +14,29 @@
     {{end}}
 </div>
 {{if .RefreshFinished}}
-<div class="alert alert-success" role="status">{{.RefreshFinished}}</div>
+<div class="alert alert-success alert-dismissible fade show" role="status">
+    {{.RefreshFinished}}
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
 {{end}}
 {{if .RefreshErrored}}
-<div class="alert alert-danger" role="alert">Price refresh failed. The worker logs have the error.</div>
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+    Price refresh failed. The worker logs have the error.
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
 {{end}}
 {{if .RefreshRunning}}
-<div class="alert alert-info" role="status">Price refresh running — results will appear here when it finishes.</div>
+<div class="alert alert-info" role="status"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Price refresh running — results will appear here when it finishes.</div>
 {{end}}
 {{if .RefreshNotice}}
-<div class="alert alert-warning" role="status">{{.RefreshNotice}}
+<div class="alert alert-warning alert-dismissible fade show" role="status">{{.RefreshNotice}}
 {{if .RefreshFailed}}
 <button class="btn btn-link alert-link d-block p-0 mt-1" type="button" data-bs-toggle="collapse" data-bs-target="#failedItems" aria-expanded="false" aria-controls="failedItems">Failed items ({{len .RefreshFailed}})</button>
 <div class="collapse" id="failedItems">
 <ul class="mb-0 mt-2">{{range .RefreshFailed}}<li>{{.}}</li>{{end}}</ul>
 </div>
 {{end}}
+<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
 </div>
 {{end}}
 {{if .Items}}
@@ -37,23 +44,23 @@
     <table class="table table-hover align-middle">
         <caption>Your sealed product, sorted by name</caption>
         <thead>
-            <tr><th scope="col">Name</th><th scope="col">QTY</th><th scope="col">Price</th><th scope="col">Cost</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+            <tr><th scope="col">Name</th><th scope="col" class="text-end">QTY</th><th scope="col" class="text-end">Price</th><th scope="col" class="text-end">Cost</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
         </thead>
         <tbody>
             {{range .Items}}
             <tr>
                 <td><span class="item-name d-inline-block text-truncate align-middle" title="{{.Name}}">{{.Name}}</span></td>
-                <td>{{.Quantity}}</td>
-                <td>{{money .CurrentPrice}}</td>
-                <td>{{money .Cost}}</td>
+                <td class="text-end">{{.Quantity}}</td>
+                <td class="text-end">{{money .CurrentPrice}}</td>
+                <td class="text-end">{{money .Cost}}</td>
                 <td class="text-end text-nowrap">
-                    <a class="btn btn-sm btn-outline-primary" href="/inventory/{{.ID}}/edit" aria-label="Edit {{.Name}}"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                    <a class="btn btn-sm btn-outline-primary" href="/inventory/{{.ID}}/edit" aria-label="Edit {{.Name}}" data-bs-title="Edit"><i class="bi bi-pencil" aria-hidden="true"></i></a>
                     <form class="d-inline" method="POST" action="/inventory/{{.ID}}/fetch-price">
                         {{csrfField}}
                         {{methodField "PATCH"}}
-                        <button class="btn btn-sm btn-outline-secondary" type="submit" aria-label="Fetch price for {{.Name}}"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></button>
+                        <button class="btn btn-sm btn-outline-secondary" type="submit" aria-label="Fetch price for {{.Name}}" data-bs-title="Fetch price"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></button>
                     </form>
-                    <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#deleteItemModal" data-item-name="{{.Name}}" data-delete-url="/inventory/{{.ID}}" aria-label="Delete {{.Name}}"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                    <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#deleteItemModal" data-item-name="{{.Name}}" data-delete-url="/inventory/{{.ID}}" aria-label="Delete {{.Name}}" data-bs-title="Delete"><i class="bi bi-trash" aria-hidden="true"></i></button>
                 </td>
             </tr>
             {{end}}
@@ -98,6 +105,6 @@
 </nav>
 {{end}}
 {{else}}
-<p>No items found for user</p>
+<div class="alert alert-secondary" role="status">No items yet. <a href="/inventory/create" class="alert-link">Add your first item</a>.</div>
 {{end}}
 {{end}}

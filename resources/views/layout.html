@@ -8,28 +8,26 @@
         {{vite "resources/css/app.css" "resources/js/main.js"}}
     </head>
     <body>
-        <nav class="navbar navbar-mtg navbar-dark" aria-label="Main">
+        <nav class="navbar bg-primary" data-bs-theme="dark" aria-label="Main">
             <div class="container">
                 <a class="navbar-brand" href="/">MTG Tracker</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#navDrawer" aria-controls="navDrawer" aria-label="Toggle navigation menu">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="offcanvas offcanvas-end nav-drawer" tabindex="-1" id="navDrawer" aria-labelledby="navDrawerLabel">
+                <div class="offcanvas offcanvas-end nav-drawer" data-bs-theme="light" tabindex="-1" id="navDrawer" aria-labelledby="navDrawerLabel">
                     <div class="offcanvas-header">
                         <h2 class="offcanvas-title h5 mb-0" id="navDrawerLabel">Menu</h2>
                         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close navigation"></button>
                     </div>
                     <div class="offcanvas-body">
-                        <nav aria-label="Site">
-                            <ul class="navbar-nav">
-                                {{with user}}
-                                <li class="nav-item"><a class="nav-link text-dark" href="/dashboard"{{if eq (shared "nav") "dashboard"}} aria-current="page"{{end}}>Dashboard</a></li>
-                                <li class="nav-item"><a class="nav-link text-dark" href="/inventory"{{if eq (shared "nav") "inventory"}} aria-current="page"{{end}}>Inventory</a></li>
-                                {{else}}
-                                <li class="nav-item"><a class="nav-link text-dark" href="/login"{{if eq (shared "nav") "login"}} aria-current="page"{{end}}>Log in</a></li>
-                                {{end}}
-                            </ul>
-                        </nav>
+                        <ul class="navbar-nav">
+                            {{with user}}
+                            <li class="nav-item"><a class="nav-link{{if eq (shared "nav") "dashboard"}} active{{end}}" href="/dashboard"{{if eq (shared "nav") "dashboard"}} aria-current="page"{{end}}>Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link{{if eq (shared "nav") "inventory"}} active{{end}}" href="/inventory"{{if eq (shared "nav") "inventory"}} aria-current="page"{{end}}>Inventory</a></li>
+                            {{else}}
+                            <li class="nav-item"><a class="nav-link{{if eq (shared "nav") "login"}} active{{end}}" href="/login"{{if eq (shared "nav") "login"}} aria-current="page"{{end}}>Log in</a></li>
+                            {{end}}
+                        </ul>
                         {{with user}}
                         <form method="POST" action="/logout" class="mt-3">
                             {{csrfField}}

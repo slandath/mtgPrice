@@ -1,7 +1,10 @@
 @import 'bootstrap/dist/css/bootstrap.min.css';
 @import 'bootstrap-icons/font/bootstrap-icons.min.css';
 
-:root {
+/* Bootstrap's light-mode block re-declares these, so the drawer's
+   data-bs-theme="light" would otherwise reset them to Bootstrap's blue. */
+:root,
+[data-bs-theme='light'] {
     --bs-primary: #065f46;
     --bs-primary-rgb: 6, 95, 70;
     --bs-link-color-rgb: 6, 95, 70;
@@ -14,10 +17,10 @@
 .btn-primary {
     --bs-btn-bg: var(--bs-primary);
     --bs-btn-border-color: var(--bs-primary);
-    --bs-btn-hover-bg: #064e3b;
-    --bs-btn-hover-border-color: #064e3b;
-    --bs-btn-active-bg: #064e3b;
-    --bs-btn-active-border-color: #064e3b;
+    --bs-btn-hover-bg: color-mix(in srgb, var(--bs-primary) 85%, black);
+    --bs-btn-hover-border-color: color-mix(in srgb, var(--bs-primary) 85%, black);
+    --bs-btn-active-bg: color-mix(in srgb, var(--bs-primary) 85%, black);
+    --bs-btn-active-border-color: color-mix(in srgb, var(--bs-primary) 85%, black);
 }
 
 .pagination {
@@ -35,32 +38,16 @@
     --bs-pagination-disabled-border-color: color-mix(in srgb, var(--bs-primary) 15%, white);
 }
 
-.navbar-mtg {
-    background-color: #065f46;
+/* The dark navbar sets its link colors on .navbar, and the light drawer
+   inherits them, so the drawer resets them to the light theme. */
+.nav-drawer {
+    --bs-navbar-color: var(--bs-body-color);
+    --bs-navbar-hover-color: var(--bs-primary);
+    --bs-navbar-active-color: var(--bs-primary);
 }
 
-.navbar-mtg .navbar-brand,
-.navbar-mtg .nav-link {
-    color: #f5f5f4;
-}
-
-.navbar-mtg .nav-link:hover,
-.navbar-mtg .nav-link:focus {
-    color: #d6d3d1;
-}
-
-.navbar-mtg .nav-link[aria-current='page'] {
-    color: #ffffff;
+.nav-drawer .nav-link.active {
     font-weight: 600;
-}
-
-.nav-drawer .nav-link[aria-current='page'] {
-    color: var(--bs-primary);
-    font-weight: 600;
-}
-
-.navbar-toggler {
-    cursor: pointer;
 }
 
 .chart svg {
@@ -77,11 +64,6 @@
     .item-name {
         max-width: 9rem;
     }
-}
-
-#navToggle:checked ~ .nav-backdrop {
-    opacity: 1;
-    visibility: visible;
 }
 
 .btn-discord {

@@ -34,11 +34,11 @@ func Callback(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if user == nil {
-		return web.Redirect("/login").With("status", "We couldn't confirm your email address.")
+		return web.Redirect("/login").With("error", "We couldn't confirm your email address.")
 	}
 
 	if user.BanActive(date.Now(r)) {
-		return web.Redirect("/login").With("status", "This account has been banned.")
+		return web.Redirect("/login").With("error", "This account has been banned.")
 	}
 
 	if !user.IsAdmin() && services.From(r).IsAdminEmail(user.Email) {
